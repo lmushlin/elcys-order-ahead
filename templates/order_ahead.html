@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block title %}Order Ahead | Elcy's Cafe{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/order_ahead.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<!-- Header -->
+{% include 'partials/order_nav.html' %}
+
+<!-- Main menu content: Bootstrap container to fit phones, iPads and computers -->
+<main class="container order-ahead-page">
+    <h1 class="visually-hidden">Order Ahead Menu</h1>
+    <div class="row">
+        <div class="col-12">
+            <!-- Pickup reminder -->
+            <p class="text-muted mb-3">Pickup at Elcy's counter!</p>
+
+            <!-- Explain whether ordering is closed for cafe hours or temporarily paused by staff. -->
+            {% if schedule_closed %}
+            <div class="alert pause-banner" role="alert">
+                Online ordering is closed right now. It reopens {{ next_ordering_open.strftime('%A at %I:%M %p').replace(' 0', ' ') }}.
+            </div>
+            {% elif store_paused %}
+            <div class="alert pause-banner" role="alert">
+                Kitchen is backed up! Online ordering is not available at this time.
+                {% if store_status.resume_at %}Back around {{ store_status.resume_at.strftime('%I:%M %p').lstrip('0') }}.{% endif %}
+            </div>
+            {% endif %}
+
+            <!-- Category tabs: jump to each category heading below (same pill style as the Full Menu page).
+                 They stay in one row; on small screens the row scrolls sideways instead of wrapping. -->
+            {% if menu_items %}
+            <nav aria-label="Menu categories">
+                {# p-1 keeps pill borders and focus rings from being clipped by the scrolling row #}
+                <ul class="nav nav-pills flex-nowrap overflow-x-auto mb-4 gap-2 p-1 category-tabs">
+                    {% for category in categories %}
+                    {# Same filter as the category sections below, so empty categories get no tab #}
+                    {% if menu_items|selectattr('category_id', 'equalto', category.category_id)|list %}
+                    <li class="nav-item flex-shrink-0 text-nowrap">
+                        <a class="nav-link text-dark border" href="#category-{{ category.category_id }}">{{ category.name }}</a>
+                    </li>
+                    {% endif %}
+                    {% endfor %}
+                    {% if other_items %}
+                    <li class="nav-item flex-shrink-0 text-nowrap">
+                        <a class="nav-link text-dark border" href="#category-other">Other</a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+
+            <!-- Drinks grouped by category (MenuCategory and MenuItem tables) -->
+            {% for category in categories %}
+
+            {# Only this category's drinks; a category with no drinks is skipped #}
+            {% set section_items = menu_items|selectattr('category_id', 'equalto', category.category_id)|list %}
+            {% if section_items %}
+            {% set section_name = category.name %}
+            {# Heading id that this category's tab links to #}
+            {% set section_id = 'category-' ~ category.category_id %}
+            {% include 'partials/menu_section.html' %}
+            {% endif %}
+            {% endfor %}
+
+            <!-- Drinks with no category (or a hidden category) are shown last under "Other" -->
+            {% if other_items %}
+            {% set section_name = 'Other' %}
+            {% set section_id = 'category-other' %}
+            {% set section_items = other_items %}
+            {% include 'partials/menu_section.html' %}
+            {% endif %}
+
+        </div>
+    </div>
+</main>
+
+<!-- Bottom order bar: real item count and subtotal from the customer's cart -->
+<div class="customer-bar fixed-bottom">
+    <div class="customer-page">
+        {% if store_paused %}
+        <button type="button" class="btn customer-btn w-100" disabled>Ordering unavailable</button>
+        {% elif cart_count == 0 %}
+        <button type="button" class="btn customer-btn w-100" disabled>Your order is empty.</button>
+        {% else %}
+        <a href="{{ url_for('checkout') }}" class="btn customer-btn w-100">View Order ({{ cart_count }} item{{ 's' if cart_count != 1 }}) · ${{ '%.2f'|format(cart_subtotal) }}</a>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}
+
+{# No footer on this page #}
+{% block footer %}{% endblock %}

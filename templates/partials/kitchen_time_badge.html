@@ -1,0 +1,10 @@
+{# Database wait time supplies visible text/label, while time_class selects the badge color. #}
+<span class="kitchen-time kitchen-time-{{ order.time_class }}">
+    <span>{{ order.time }}</span>
+    {# Add text as well as color when an order has waited five minutes or longer. #}
+    {% if order.time_class == 'waiting' %}
+    <span class="kitchen-time-label">Waiting</span>
+    {% elif order.time_class == 'late' %}
+    <span class="kitchen-time-label">Long wait</span>
+    {% endif %}
+</span>

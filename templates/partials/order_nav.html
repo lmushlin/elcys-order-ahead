@@ -1,0 +1,16 @@
+<!-- Top bar for the ordering pages -->
+<header class="order-header">
+    <div class="container-fluid d-flex justify-content-between align-items-center position-relative">
+        <!-- Logo links back to the homepage -->
+        <a href="/" class="brand-logo-link">
+            <img src="{{ url_for('static', filename='images/elcys-logo-transparent.png') }}" alt="Elcy's Cafe home" class="brand-logo">
+        </a>
+        {% if request.path == '/order' or request.path == '/checkout' %}
+        <h1 class="display-6 fw-bold order-header-tagline">Local. Different. Better.</h1>
+        {% endif %}
+        {# Checkout and confirmation keep a back link. #}
+        {% if request.path == '/checkout' or request.path.startswith('/order-confirmation') %}
+        <a href="/order" class="order-header-label text-decoration-none">Back to Menu</a>
+        {% endif %}
+    </div>
+</header>

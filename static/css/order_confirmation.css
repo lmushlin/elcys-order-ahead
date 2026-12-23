@@ -1,0 +1,162 @@
+
+/* Confirmation header styling */
+.order-confirmation-header {
+    background-color: #382915;
+    color: white;
+    border: none;
+    border-radius: 12px;
+}
+
+/* Pickup estimate card styling */
+.order-confirmation-pickup {
+    background-color: #FFF4D6;
+    border: 1px solid #F5AC1F;
+    border-radius: 12px;
+}
+
+/* Order status card styling */
+.order-confirmation-status {
+    border-radius: 12px;
+    border: 1px solid #E6DDCF;
+}
+
+/* Order summary card styling */
+.order-confirmation-summary {
+    border-radius: 12px;
+    border: 1px solid #E6DDCF;
+}
+
+/* Order progress step layout */
+.order-confirmation-steps {
+    gap: 20px;
+}
+.order-confirmation-steps > div {
+    flex: 1;
+}
+
+/* Paid status badge styling */
+.order-confirmation-paid {
+    font-size: 14px;
+    padding: 8px 12px;
+    border-radius: 20px;
+}
+
+/* Confirmation page button sizing */
+.order-confirmation-button {
+    min-width: 180px;
+    text-align: center;
+}
+
+/* Highlight the customer's current order status */
+.order-confirmation-current-status {
+    background-color: #FBF8F3;
+    border-radius: 8px;
+    padding: 10px 12px;
+}
+
+/* Limit the width of the confirmation page content */
+.order-confirmation-container {
+    max-width: 700px;
+}
+
+/* Draw the horizontal line connecting the order progress steps */
+.order-confirmation-steps::before {
+    content: "";
+    position: absolute;
+    top: 12px;
+    left: 16%;
+    right: 16%;
+    height: 2px;
+    background-color: #D8CDBD;
+    z-index: 0;
+}
+/* Keep each progress step above the connecting line */
+.order-confirmation-steps > div {
+    position: relative;
+    z-index: 1;
+    flex: 1;
+}
+
+/* Style each circular order progress step */
+.order-confirmation-step {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+}
+
+/* Customer feedback survey shown once an order is Ready and kept through Completed */
+.feedback-section {
+    width: 100%;
+    margin-top: 30px;
+    margin-bottom: 30px;
+    padding: 0 20px;
+    box-sizing: border-box;
+}
+
+.feedback-card {
+    max-width: 700px;
+    margin: 0 auto;
+    padding: 28px 24px;
+    text-align: center;
+    background-color: #fff8e8;
+    border: 1px solid #e5dcc8;
+    border-radius: 12px;
+}
+
+.feedback-icon {
+    width: 50px;
+    height: 50px;
+    margin: 0 auto 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background-color: #f4b942;
+    font-size: 24px;
+    font-weight: bold;
+}
+
+.feedback-label {
+    margin-bottom: 8px;
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 1px;
+}
+
+.feedback-heading {
+    margin-bottom: 10px;
+}
+
+.feedback-message {
+    margin-bottom: 8px;
+}
+
+.feedback-time {
+    margin-bottom: 18px;
+    font-size: 14px;
+}
+
+.feedback-button {
+    display: inline-block;
+    padding: 12px 22px;
+    border-radius: 7px;
+    background-color: #f4b942;
+    color: #111;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.feedback-button:hover {
+    opacity: 0.9;
+    text-decoration: none;
+}
+
+.feedback-note {
+    margin-top: 14px;
+    margin-bottom: 0;
+    font-size: 13px;
+}

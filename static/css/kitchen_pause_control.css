@@ -1,0 +1,279 @@
+/* ========================================
+   PAUSE CONTROLS
+   ======================================== */
+
+.pause-page {
+    min-height: 100vh;
+    background-color: #FBF8F3;
+    color: #382915;
+    font-family: 'Inter', sans-serif;
+}
+
+/* === Main Content === */
+
+.pause-content {
+    width: 100%;
+    max-width: 1240px;
+    margin: 0 auto;
+
+    padding: 24px;
+
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+/* === Pause All Orders Card === */
+
+.pause-all-card {
+    padding: 24px;
+}
+
+.pause-all-text h2 {
+    margin: 0 0 6px;
+
+    font-size: 20px;
+    font-weight: 700;
+    color: #382915;
+}
+
+
+/* === Pause Controls === */
+
+.pause-select,
+.pause-message {
+    background-color: #FFFFFF;
+
+    font-size: 16px;
+    color: #382915;
+}
+
+.pause-select {
+    width: 180px;
+}
+
+.pause-message {
+    flex: 1;
+}
+
+.resume-all-button {
+    padding: 10px 24px;
+    border: none;
+    border-radius: 10px;
+    background-color: #35753B;
+    color: #FFFFFF;
+    font-size: 16px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.resume-all-button:hover {
+    background-color: #2B6130;
+}
+
+/* === Search === */
+
+.pause-search {
+    width: 100%;
+    background-color: #FFFFFF;
+    font-size: 16px;
+}
+
+.pause-search::placeholder {
+    color: #A99D8D;
+}
+
+.search-empty-message {
+    margin: 0;
+    padding: 14px 16px;
+    border: 1px solid #E6DDCF;
+    border-radius: 10px;
+    background-color: #FFFFFF;
+    color: #75664F;
+    font-size: 16px;
+}
+
+/* === Table Header === */
+
+.pause-table-header {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr 1fr 280px;
+    padding: 14px 24px;
+    background-color: #FBF8F3;
+    border-bottom: 1px solid #E6DDCF;
+    color: #75664F;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+/* === Table Rows === */
+
+.pause-row {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr 1fr 280px;
+    align-items: center;
+    min-height: 58px;
+    padding: 16px 24px;
+    border-bottom: 1px solid #EEE7DC;
+}
+
+/* Option group heading: same four columns as the rows (Option | Category | State | Action) */
+.staff-option-summary.pause-group-summary {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr 1fr 280px;
+    align-items: center;
+}
+
+.pause-row[hidden] {
+    display: none;
+}
+
+.pause-row:last-child {
+    border-bottom: none;
+}
+
+.pause-item-name {
+    font-size: 16px;
+    font-weight: 700;
+    color: #382915;
+}
+
+/* === State Badges === */
+
+.state-badge {
+    display: inline-block;
+
+    padding: 6px 12px;
+
+    border-radius: 999px;
+
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.state-badge.available {
+    background-color: #DDEEDC;
+    color: #35753B;
+}
+
+.state-badge.paused {
+    background-color: #FCE8B2;
+    color: #765617;
+}
+
+.state-badge.off {
+    background-color: #F8DAD7;
+    color: #A62B20;
+}
+
+/* === Action Buttons === */
+
+.pause-action {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 8px;
+}
+
+.pause-action form {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    align-items: stretch;
+    gap: 8px;
+    width: 100%;
+}
+
+.item-pause-select {
+    min-width: 160px;
+    padding: 8px 12px;
+    border: 1px solid #CFC3B0;
+    border-radius: 10px;
+    background-color: #FFFFFF;
+    color: #382915;
+    font-size: 16px;
+}
+
+.pause-outline-button {
+    background-color: #FFFFFF;
+
+    border: 1px solid #75664F;
+    border-radius: 10px;
+
+    padding: 8px 20px;
+
+    font-size: 16px;
+    font-weight: bold;
+
+    color: #382915;
+}
+
+.pause-outline-button:hover {
+    background-color: #382915;
+    color: #FFFFFF;
+}
+
+.pause-outline-button span {
+    margin-left: 4px;
+}
+
+.resume-button {
+    background-color: #F5AC1F;
+    color: #382915;
+
+    border: none;
+    border-radius: 10px;
+
+    padding: 10px 20px;
+
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.pause-select:focus-visible,
+.pause-message:focus-visible,
+.pause-search:focus-visible,
+.item-pause-select:focus-visible,
+.resume-all-button:focus-visible,
+.pause-outline-button:focus-visible,
+.resume-button:focus-visible {
+    outline: 3px solid #F5AC1F;
+    outline-offset: 2px;
+}
+
+@media (max-width: 700px) {
+    .pause-content {
+        padding: 18px 14px;
+    }
+
+    .pause-select,
+    .pause-message,
+    .resume-all-button {
+        width: 100%;
+    }
+
+    .pause-table-header,
+    .pause-row {
+        grid-template-columns: minmax(90px, 1fr) minmax(100px, 1fr);
+        gap: 8px;
+        padding: 12px;
+    }
+
+    .pause-table-header > :last-child {
+        display: none;
+    }
+
+    .pause-row > :last-child {
+        grid-column: 1 / -1;
+    }
+
+    .pause-action {
+        justify-content: stretch;
+    }
+
+    .item-pause-select,
+    .pause-action button {
+        flex: 1;
+    }
+}

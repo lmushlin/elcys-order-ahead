@@ -1,0 +1,21 @@
+{# Bootstrap arranges the shared customer logo, regular-weight links, and Order Ahead button. #}
+<nav class="navbar navbar-light bg-light border-bottom p-2" aria-label="Customer navigation">
+    <div class="container-fluid d-flex justify-content-between align-items-center">
+        {# Logo: links back to the homepage #}
+        <a class="navbar-brand" href="/">
+            <img src="{{ url_for('static', filename='images/elcys-logo-transparent.png') }}"
+     alt="Elcy's Cafe Logo"
+     height="60"
+     class="rounded-3">
+        </a>
+        {# Page links: full menu and homepage sections #}
+        <div class="d-flex align-items-center">
+            <a href="/menu" class="text-dark me-3 text-decoration-none">Menu</a>
+            <a href="/#about" class="text-dark me-3 text-decoration-none">About</a>
+            <a href="/#reviews" class="text-dark me-3 text-decoration-none">Reviews</a>
+            <a href="/#location" class="text-dark text-decoration-none">Location</a>
+            {# Main actions to start an online order #}
+            <a href="/order" class="btn btn-warning text-dark fw-bold ms-3">Order Ahead</a>
+        </div>
+    </div>
+</nav>

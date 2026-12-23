@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{# Three lists from app.py fill Bootstrap columns with shared cards; loop else blocks show empty messages. #}
+
+{% block title %}Kitchen Queue{% endblock %}
+
+{% block extra_css %}
+{# Load the styles shared by the kitchen queue and printable ticket. #}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/kitchen.css') }}">
+{# Admins only: Elcy AI chat styles #}
+{% if staff_user and staff_user.role == 'ADMIN' %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin_ai_chat.css') }}">
+{% endif %}
+{% endblock %}
+
+{% block content %}
+<main class="kitchen-page kitchen-queue-page">
+    {# Reuse the employee/administrator navigation at the top of the kitchen page. #}
+    {% include 'partials/kitchen_nav.html' %}
+
+    {# Introduce the queue before the three responsive Bootstrap columns. #}
+    <div class="staff-page py-4">
+        {# Title on the left and the busy mode button on the right (the button moves under the title on phones) #}
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+            <h1 class="staff-title mb-0">Kitchen Queue</h1>
+            {# Busy mode adds minutes to every Order Ahead estimate without stopping orders #}
+            {% if busy_minutes or schedule_open %}
+            <form action="{{ url_for('update_busy_mode') }}" method="post">
+                {% if busy_minutes %}
+                <button type="submit" class="btn admin-btn-secondary"><i class="bi bi-clock" aria-hidden="true"></i> End busy mode</button>
+                {% else %}
+                <button type="submit" class="btn kitchen-busy-button"><i class="bi bi-clock" aria-hidden="true"></i> Busy mode</button>
+                {% endif %}
+            </form>
+            {% endif %}
+        </div>
+
+        <div class="row g-4">
+            {# Received orders are new orders that kitchen staff have not started. #}
+            <div class="col-12 col-lg-4">
+                <section class="kitchen-lane" aria-labelledby="kitchen-received">
+                    <div class="kitchen-lane-heading">
+                        <h2 id="kitchen-received">Received</h2>
+                        <span class="kitchen-count">{{ received_orders|length }}<span class="visually-hidden"> order{% if received_orders|length != 1 %}s{% endif %}</span></span>
+                    </div>
+                    {% for order in received_orders %}
+                    {% include 'partials/kitchen_order_card.html' %}
+                    {% else %}
+                    <div class="kitchen-empty">
+                        <h3>No received orders</h3>
+                        <p>Incoming orders will appear here.</p>
+                    </div>
+                    {% endfor %}
+                </section>
+            </div>
+
+            {# In Prep orders are currently being prepared. #}
+            <div class="col-12 col-lg-4">
+                <section class="kitchen-lane" aria-labelledby="kitchen-prep">
+                    <div class="kitchen-lane-heading">
+                        <h2 id="kitchen-prep">In Prep</h2>
+                        <span class="kitchen-count">{{ prep_orders|length }}<span class="visually-hidden"> order{% if prep_orders|length != 1 %}s{% endif %}</span></span>
+                    </div>
+                    {% for order in prep_orders %}
+                    {% include 'partials/kitchen_order_card.html' %}
+                    {% else %}
+                    <div class="kitchen-empty">
+                        <h3>No orders in preparation</h3>
+                        <p>Orders being prepared will appear here.</p>
+                    </div>
+                    {% endfor %}
+                </section>
+            </div>
+
+            {# Ready orders are complete and waiting for customer pickup. #}
+            <div class="col-12 col-lg-4">
+                <section class="kitchen-lane" aria-labelledby="kitchen-ready">
+                    <div class="kitchen-lane-heading">
+                        <h2 id="kitchen-ready">Ready</h2>
+                        <span class="kitchen-count">{{ ready_orders|length }}<span class="visually-hidden"> order{% if ready_orders|length != 1 %}s{% endif %}</span></span>
+                    </div>
+                    {% for order in ready_orders %}
+                    {% include 'partials/kitchen_order_card.html' %}
+                    {% else %}
+                    <div class="kitchen-empty">
+                        <h3>No orders ready for pickup</h3>
+                        <p>Finished orders awaiting pickup will appear here.</p>
+                    </div>
+                    {% endfor %}
+                </section>
+            </div>
+        </div>
+    </div>
+</main>
+
+{# Admins only: Elcy AI chat #}
+{% if staff_user and staff_user.role == 'ADMIN' %}
+{% include 'partials/admin_ai_chat.html' %}
+{% endif %}
+{% endblock %}
+
+{# No footer on this page #}
+{% block footer %}{% endblock %}

@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}Page Not Found | Elcy's Cafe{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/error.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<!-- Error page header: show the Elcy's Cafe brand -->
+<header class="error-header">
+    <div class="container">
+        <div class="row">
+            <div class="col-12 text-center">
+                <p class="error-brand mb-0">Elcy's Cafe</p>
+            </div>
+        </div>
+    </div>
+</header>
+
+<!-- Main error content: explain the 404 error and help the user recover -->
+<main class="error-main">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-12 col-md-8 col-lg-6">
+
+               <div class="error-card text-center">
+
+<!-- Error card: display the 404 message and supporting cafe image -->
+    <img src="{{ url_for('static', filename='images/latte.png') }}"
+         class="error-image"
+         alt="Latte from Elcy's Cafe">
+
+    <p class="error-code mb-2">404</p>
+
+    <h1 class="error-title">
+        We couldn't find that page
+    </h1>
+
+    <p class="error-message">
+        Looks like this page wandered away from the cafe.
+        The address may be incorrect, or the page may have moved.
+    </p>
+
+    <div class="error-divider"></div>
+
+    <p class="error-help">
+        Head back to Elcy's Cafe or start a new pickup order.
+    </p>
+
+<!-- Recovery actions: let the user return home or start and order -->
+    <div class="error-actions">
+        <a href="{{ url_for('homepage') }}"
+           class="btn error-home-button">
+            Back to Home
+        </a>
+
+        <a href="{{ url_for('order_ahead') }}"
+           class="btn error-order-button">
+            Order Ahead
+        </a>
+    </div>
+
+</div>
+            </div>
+        </div>
+    </div>
+</main>
+
+{% endblock %}

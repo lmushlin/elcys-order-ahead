@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{# The ticket route supplies one order; its items/options are looped and kitchen.css provides print rules. #}
+{% block title %}Ticket #A-{{ order.id }}{% endblock %}
+{% block extra_css %}
+{# Load the kitchen screen and print styles. #}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/kitchen.css') }}">
+{% endblock %}
+{% block content %}
+<main class="kitchen-page kitchen-ticket-page">
+    {# The ticket header links back to the full queue. #}
+    <header class="kitchen-header">
+        <a class="kitchen-ticket-back" href="{{ url_for('kitchen_queue') }}" aria-label="Back to Kitchen Queue">
+            <img src="{{ url_for('static', filename='images/kitchen/back.svg') }}" alt="">
+            <h1>Ticket #A-{{ order.id }}</h1>
+        </a>
+        <span class="kitchen-open">Kitchen</span>
+    </header>
+    <div class="kitchen-ticket-content">
+        <div class="row justify-content-center w-100 m-0">
+            <div class="col-12 d-flex flex-column align-items-center gap-4 px-0">
+                {# The receipt uses the same saved item names, modifiers, and notes as the queue. #}
+                <article class="kitchen-receipt" aria-label="Kitchen ticket for order A-{{ order.id }}">
+                    {# Show the cafe name and order number at the top of the receipt. #}
+                    <header class="kitchen-receipt-heading">
+                        <h2>ELCY'S CAFE</h2>
+                        <p>ORDER #A-{{ order.id }}</p>
+                    </header>
+                    <img class="kitchen-receipt-rule"
+                         src="{{ url_for('static', filename='images/kitchen/dashed-rule.svg') }}" alt="">
+                    {# Display the customer name and order timing information. #}
+                    <dl class="kitchen-receipt-info">
+                        <dt>NAME:</dt>
+                        <dd>{{ order.customer|upper }}</dd>
+                        <dt>PLACED:</dt>
+                        <dd>{{ order.placed }}</dd>
+                        <dt>PICKUP:</dt>
+                        <dd>{{ order.pickup }}</dd>
+                    </dl>
+                    <img class="kitchen-receipt-rule"
+                         src="{{ url_for('static', filename='images/kitchen/dashed-rule.svg') }}" alt="">
+                    {# Loop through each drink, its modifiers, and its optional note. #}
+                    <div class="kitchen-receipt-items">
+                        {% for item in order['items'] %}
+                        <div class="kitchen-receipt-item">
+                            <p class="kitchen-receipt-item-name">{{ item.name|upper }}</p>
+                            {% for modifier in item.modifiers %}
+                            <p class="kitchen-receipt-modifier">- {{ modifier|upper }}</p>
+                            {% endfor %}
+                            {% if item.notes %}<p class="kitchen-receipt-note">NOTE: {{ item.notes }}</p>{% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <img class="kitchen-receipt-rule"
+                         src="{{ url_for('static', filename='images/kitchen/dashed-rule.svg') }}" alt="">
+                    {# Show the latest recorded payment status at the bottom. #}
+                    <footer class="kitchen-receipt-footer">{{ order.payment|upper }}</footer>
+                </article>
+                {# Ticket controls print the ticket or return to the queue. #}
+                <div class="kitchen-ticket-actions">
+                    <button type="button" class="kitchen-button kitchen-ticket kitchen-print-button" onclick="window.print()">Print</button>
+                    <a href="{{ url_for('kitchen_queue') }}" class="kitchen-button kitchen-ticket">Close</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+{% endblock %}
+
+{# No footer on this page #}
+{% block footer %}{% endblock %}

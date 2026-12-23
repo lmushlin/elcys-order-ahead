@@ -1,0 +1,644 @@
+{% extends 'base.html' %}
+
+{% block title %}Full Cafe Menu | Elcy's Cafe{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/full_menu.css') }}">
+{% endblock %}
+
+{% block content %}
+{% include 'partials/customer_nav.html' %}
+
+<!-- Top Header Banner -->
+<div class="full-menu-header text-white text-center py-4 mb-4">
+  <div class="container">
+    <h1 class="display-5 fw-bold">Full Cafe Menu</h1>
+    <p class="lead mb-3">Proudly serving locally roasted Valley Green Coffee in Glenside, PA.</p>
+    <a href="/order" class="btn btn-warning btn-lg fw-bold text-dark">
+      Order Ahead Online for Pickup
+    </a>
+  </div>
+</div>
+
+<div class="container py-2">
+
+  <!-- Category Nav Pills (Quick Jump) -->
+  <ul class="nav nav-pills justify-content-center mb-5 gap-2" id="menu-tabs">
+    <li class="nav-item">
+      <a class="nav-link text-dark border menu-tab-active" href="#espresso">Coffee &amp; Espresso</a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link text-dark border" href="#other-drinks">Other Drinks</a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link text-dark border" href="#smoothies">Smoothies</a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link text-dark border" href="#breakfast">Breakfast All Day</a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link text-dark border" href="#lunch">Lunch & Sandwiches</a>
+    </li>
+  </ul>
+
+  <!-- Featured Drinks -->
+<section class="full-menu-featured mb-5">
+
+    <h2 class="full-menu-section-heading fw-bold mb-1">
+        Featured Drinks
+    </h2>
+
+    <p class="text-muted mb-4">Only available in store.</p>
+
+    <div class="row g-3">
+
+        <!-- Mocha Latte -->
+        <div class="col-12 col-sm-6 col-lg-3">
+            <div class="featured-drink-card">
+                <div class="featured-drink-info">
+                    <h3 class="featured-drink-name">Mocha Latte</h3>
+                    <p class="featured-drink-price">$4.50</p>
+                </div>
+
+                <img src="{{ url_for('static', filename='images/espresso.png') }}"
+                     class="featured-drink-image"
+                     alt="Mocha Latte">
+            </div>
+        </div>
+
+        <!-- Dirty Chai Latte -->
+        <div class="col-12 col-sm-6 col-lg-3">
+            <div class="featured-drink-card">
+                <div class="featured-drink-info">
+                    <h3 class="featured-drink-name">Dirty Chai Latte</h3>
+                    <p class="featured-drink-price">$5.00</p>
+                </div>
+
+                <img src="{{ url_for('static', filename='images/dirty-chai-latte.png') }}"
+                     class="featured-drink-image"
+                     alt="Dirty Chai Latte">
+            </div>
+        </div>
+
+        <!-- Maple Latte -->
+        <div class="col-12 col-sm-6 col-lg-3">
+            <div class="featured-drink-card">
+                <div class="featured-drink-info">
+                    <h3 class="featured-drink-name">Maple Latte</h3>
+                    <p class="featured-drink-price">$4.50</p>
+                </div>
+
+                <img src="{{ url_for('static', filename='images/latte.png') }}"
+                     class="featured-drink-image"
+                     alt="Maple Latte">
+            </div>
+        </div>
+
+        <!-- Hot Chocolate -->
+        <div class="col-12 col-sm-6 col-lg-3">
+            <div class="featured-drink-card">
+                <div class="featured-drink-info">
+                    <h3 class="featured-drink-name">Hot Chocolate</h3>
+                    <p class="featured-drink-price">$3.00</p>
+                </div>
+
+                <img src="{{ url_for('static', filename='images/hot-chocolate.png') }}"
+                     class="featured-drink-image"
+                     alt="Hot Chocolate">
+            </div>
+        </div>
+
+    </div>
+
+</section>
+
+  <!-- SECTION 1: ESPRESSO & COFFEE -->
+  <section id="espresso" class="mb-5">
+    <h2 class="border-bottom pb-2 fw-bold full-menu-section-heading">
+      Coffee &amp; Espresso
+    </h2>
+    <p class="text-muted">Add flavors for $1.00. Substitute almond/oat milk or breve for $1.00.</p>
+    <div class="row g-4 mt-1">
+
+      <div class="col-md-6">
+        <div class="card h-100 border-0 shadow-sm p-3">
+          <div class="d-flex justify-content-between align-items-baseline">
+            <h3 class="h5 fw-bold mb-1">Latte</h3>
+            <span class="fw-bold text-muted">$4.00 · $4.50 · $5.00</span>
+          </div>
+          <p class="text-muted small mb-2">Rich espresso with steamed milk. Available iced or hot.</p>
+        </div>
+      </div>
+
+      <div class="col-md-6">
+        <div class="card h-100 border-0 shadow-sm p-3">
+          <div class="d-flex justify-content-between align-items-baseline">
+            <h3 class="h5 fw-bold mb-1">Americano</h3>
+            <span class="fw-bold text-muted">From $3.25</span>
+          </div>
+          <p class="text-muted small mb-0">Double or Quad shot espresso with hot water.</p>
+        </div>
+      </div>
+
+      <div class="col-md-6">
+        <div class="card h-100 border-0 shadow-sm p-3">
+          <div class="d-flex justify-content-between align-items-baseline">
+            <h3 class="h5 fw-bold mb-1">Espresso</h3><span class="fw-bold text-muted">Double $3.00 · Quad $5.00</span>
+          </div><p class="text-muted small mb-0">Choose a double shot or quad shot.</p>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="card h-100 border-0 shadow-sm p-3">
+          <div class="d-flex justify-content-between align-items-baseline">
+            <h3 class="h5 fw-bold mb-1">Cappuccino</h3><span class="fw-bold text-muted">$3.50</span>
+          </div><p class="text-muted small mb-0">Espresso with steamed milk and foam.</p>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="card h-100 border-0 shadow-sm p-3">
+          <div class="d-flex justify-content-between align-items-baseline">
+            <h3 class="h5 fw-bold mb-1">Cortado</h3><span class="fw-bold text-muted">$3.50</span>
+          </div><p class="text-muted small mb-0">Espresso balanced with steamed milk.</p>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="card h-100 border-0 shadow-sm p-3">
+          <div class="d-flex justify-content-between align-items-baseline">
+            <h3 class="h5 fw-bold mb-1">Hot Coffee</h3><span class="fw-bold text-muted">From $2.75</span>
+          </div><p class="text-muted small mb-0">Locally roasted coffee.</p>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="card h-100 border-0 shadow-sm p-3">
+          <div class="d-flex justify-content-between align-items-baseline">
+            <h3 class="h5 fw-bold mb-1">Iced Coffee</h3><span class="fw-bold text-muted">From $3.75</span>
+          </div><p class="text-muted small mb-0">Chilled coffee served over ice.</p>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="card h-100 border-0 shadow-sm p-3">
+          <div class="d-flex justify-content-between align-items-baseline">
+            <h3 class="h5 fw-bold mb-1">Cold Brew</h3><span class="fw-bold text-muted">From $4.00</span>
+          </div><p class="text-muted small mb-0">Cold-brewed coffee served over ice.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 2: OTHER DRINKS -->
+  <section id="other-drinks" class="mb-5">
+    <h2 class="border-bottom pb-2 fw-bold full-menu-section-heading">
+      Other Drinks
+    </h2>
+    <p class="text-muted">Add whipped cream for $0.50.</p>
+    <div class="row g-4 mt-1">
+
+      <div class="col-md-6">
+        <div class="card h-100 border-0 shadow-sm p-3">
+          <div class="d-flex justify-content-between align-items-baseline">
+            <h3 class="h5 fw-bold mb-1">Chai Tea Latte</h3>
+            <span class="fw-bold text-dark">From $4.00</span>
+          </div>
+          <p class="text-muted small mb-0">A cup of chai tea latte.</p>
+        </div>
+      </div>
+
+      <div class="col-md-6">
+        <div class="card h-100 border-0 shadow-sm p-3">
+          <div class="d-flex justify-content-between align-items-baseline">
+            <h3 class="h5 fw-bold mb-1">Hot Tea</h3><span class="fw-bold text-dark">$2.95</span>
+          </div><p class="text-muted small mb-0">Any size, one tea bag.</p>
+        </div>
+      </div>
+
+      <div class="col-md-6">
+        <div class="card h-100 border-0 shadow-sm p-3">
+          <div class="d-flex justify-content-between align-items-baseline">
+            <h3 class="h5 fw-bold mb-1">Iced Tea</h3>
+            <span class="fw-bold text-dark">From $2.95</span>
+          </div>
+          <p class="text-muted small mb-0">Lemonade iced tea or unsweetened.</p>
+        </div>
+      </div>
+
+      <div class="col-md-6">
+        <div class="card h-100 border-0 shadow-sm p-3">
+          <div class="d-flex justify-content-between align-items-baseline">
+            <h3 class="h5 fw-bold mb-1">Hot Apple Cider</h3><span class="fw-bold text-dark">$3.00 · $3.75 · $4.50 · $4.95</span>
+          </div><p class="text-muted small mb-0">Warm apple cider, available in four sizes.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 3: SMOOTHIES -->
+  <section id="smoothies" class="mb-5">
+    <h2 class="border-bottom pb-2 fw-bold full-menu-section-heading">
+      Smoothies
+</h2>
+    <p class="text-muted">Add chocolate or vanilla protein powder to any smoothie for $2.00.</p>
+    <div class="row g-4 mt-1">
+
+      <div class="col-md-6">
+        <div class="card h-100 border-0 shadow-sm p-3">
+          <div class="d-flex justify-content-between align-items-baseline">
+            <h3 class="h5 fw-bold mb-1">Morning Mocha Buzz</h3>
+            <span class="fw-bold text-dark">$8.95</span>
+          </div>
+          <p class="text-muted small mb-0">2 shots of espresso, peanut butter, banana, oatmeal, chocolate syrup, milk.</p>
+        </div>
+      </div>
+
+      <div class="col-md-6">
+        <div class="card h-100 border-0 shadow-sm p-3">
+          <div class="d-flex justify-content-between align-items-baseline">
+            <h3 class="h5 fw-bold mb-1">Morning Chocolate Buzz</h3>
+            <span class="fw-bold text-dark">$7.95</span>
+          </div>
+          <p class="text-muted small mb-0">Peanut butter, banana, oatmeal, chocolate syrup, milk.</p>
+        </div>
+      </div>
+
+      <div class="col-md-6">
+        <div class="card h-100 border-0 shadow-sm p-3">
+          <div class="d-flex justify-content-between align-items-baseline">
+            <h3 class="h5 fw-bold mb-1">Berry Fresh</h3>
+            <span class="fw-bold text-dark">$7.95</span>
+          </div>
+          <p class="text-muted small mb-0">Fresh berries, grapes, vanilla yogurt, chia seeds, almond milk.</p>
+        </div>
+      </div>
+
+      <div class="col-md-6">
+        <div class="card h-100 border-0 shadow-sm p-3">
+          <div class="d-flex justify-content-between align-items-baseline">
+            <h3 class="h5 fw-bold mb-1">Go Green</h3>
+            <span class="fw-bold text-dark">$7.95</span>
+          </div>
+          <p class="text-muted small mb-0">Pineapple, banana, grapes, spinach, chia seeds, apple cider.</p>
+        </div>
+      </div>
+
+      <div class="col-md-6">
+        <div class="card h-100 border-0 shadow-sm p-3">
+          <div class="d-flex justify-content-between align-items-baseline">
+            <h3 class="h5 fw-bold mb-1">Strawberry Banana</h3>
+            <span class="fw-bold text-dark">$7.95</span>
+          </div>
+          <p class="text-muted small mb-0">Strawberries, banana, vanilla yogurt, apple cider.</p>
+        </div>
+      </div>
+
+      <div class="col-md-6">
+        <div class="card h-100 border-0 shadow-sm p-3">
+          <div class="d-flex justify-content-between align-items-baseline">
+            <h3 class="h5 fw-bold mb-1">Mango Fandango</h3>
+            <span class="fw-bold text-dark">$7.95</span>
+          </div>
+          <p class="text-muted small mb-0">Mango pulp, pineapple, banana, vanilla yogurt, almond milk.</p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- SECTION 4: BREAKFAST ALL DAY -->
+  <section id="breakfast" class="mb-5">
+    <h2 class="border-bottom pb-2 fw-bold full-menu-section-heading">
+    Breakfast All Day
+</h2>
+    <p class="text-muted">
+      <strong>Sub cheeses:</strong> American, cheddar, Swiss, or feta.
+      <strong>Add toppings:</strong> tomato, roasted onion, red onion, lettuce, spinach, arugula, or avocado.
+      <strong>Condiments:</strong> chipotle mayo, homemade hot sauce, Dijon mustard, or jam.
+    </p>
+    <div class="row g-4 mt-1">
+
+      <div class="col-12">
+        <h3 class="h4 fw-bold mb-0">Breakfast Sandwiches</h3>
+        <p class="text-muted small mb-0">Made with scrambled egg squares on your choice of bagel or toast. Substitute croissant, gluten-free bread, or bagel for $1.50 extra.</p>
+      </div>
+      <div class="col-md-6">
+        <div class="card h-100 border-0 shadow-sm p-3">
+          <div class="d-flex justify-content-between align-items-baseline">
+            <h3 class="h5 fw-bold mb-1">EC</h3>
+            <span class="fw-bold text-dark">$4.95</span>
+          </div>
+          <p class="text-muted small mb-0">Egg and American cheese.</p>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="card h-100 border-0 shadow-sm p-3">
+          <div class="d-flex justify-content-between align-items-baseline">
+            <h3 class="h5 fw-bold mb-1">BEC</h3><span class="fw-bold text-dark">$6.25</span>
+          </div>
+          <p class="text-muted small mb-0">Bacon, egg, and cheese.</p>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="card h-100 border-0 shadow-sm p-3">
+          <div class="d-flex justify-content-between align-items-baseline">
+            <h3 class="h5 fw-bold mb-1">HEC</h3><span class="fw-bold text-dark">$6.25</span>
+          </div>
+          <p class="text-muted small mb-0">Ham, egg, and cheese.</p>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="card h-100 border-0 shadow-sm p-3">
+          <div class="d-flex justify-content-between align-items-baseline">
+            <h3 class="h5 fw-bold mb-1">SEC</h3><span class="fw-bold text-dark">$6.25</span>
+          </div>
+          <p class="text-muted small mb-0">Sausage, egg, and cheese.</p>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="card h-100 border-0 shadow-sm p-3">
+          <div class="d-flex justify-content-between align-items-baseline">
+            <h3 class="h5 fw-bold mb-1">VEC</h3><span class="fw-bold text-dark">$6.25</span>
+          </div>
+          <p class="text-muted small mb-0">Roasted veggies, egg, and cheese.</p>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="card h-100 border-0 shadow-sm p-3">
+          <div class="d-flex justify-content-between align-items-baseline">
+            <h3 class="h5 fw-bold mb-1">EC Plus</h3><span class="fw-bold text-dark">$6.25</span>
+          </div>
+          <p class="text-muted small mb-0">Egg and cheese with tomato and spinach.</p>
+        </div>
+      </div>
+
+      <div class="col-12 mt-5">
+        <h3 class="h4 fw-bold mb-0">Build Your Own Breakfast Sandwiches</h3>
+      </div>
+      <div class="col-md-6">
+        <div class="card h-100 border-0 shadow-sm p-3">
+          <div class="d-flex justify-content-between align-items-baseline">
+            <h3 class="h5 fw-bold mb-1">Bacon Breakfast Sandwich</h3><span class="fw-bold text-dark">$7.50</span>
+          </div>
+          <p class="text-muted small mb-0">Bacon, egg, cheddar, tomato, spinach, avocado, and chipotle mayo.</p>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="card h-100 border-0 shadow-sm p-3">
+          <div class="d-flex justify-content-between align-items-baseline">
+            <h3 class="h5 fw-bold mb-1">Ham Breakfast Sandwich</h3><span class="fw-bold text-dark">$7.50</span>
+          </div>
+          <p class="text-muted small mb-0">Ham, egg, American cheese, and roasted veggies.</p>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="card h-100 border-0 shadow-sm p-3">
+          <div class="d-flex justify-content-between align-items-baseline">
+            <h3 class="h5 fw-bold mb-1">Veggie Breakfast Sandwich</h3><span class="fw-bold text-dark">$7.50</span>
+          </div>
+          <p class="text-muted small mb-0">Egg, cheddar, roasted veggies, avocado, and arugula.</p>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="card h-100 border-0 shadow-sm p-3">
+          <div class="d-flex justify-content-between align-items-baseline">
+            <h3 class="h5 fw-bold mb-1">The BELT</h3><span class="fw-bold text-dark">$7.50</span>
+          </div>
+          <p class="text-muted small mb-0">Bacon, egg, lettuce, tomato, and mayo.</p>
+        </div>
+      </div>
+
+      <div class="col-12 mt-5">
+        <h3 class="h4 fw-bold mb-0">Scramlettes</h3>
+        <p class="text-muted small mb-0">Omelettes made with chopped egg squares and served with two slices of toast.</p>
+      </div>
+      <div class="col-md-6">
+        <div class="card h-100 border-0 shadow-sm p-3">
+          <div class="d-flex justify-content-between align-items-baseline">
+            <h3 class="h5 fw-bold mb-1">Bacon Baby</h3><span class="fw-bold text-dark">$9.95</span>
+          </div>
+          <p class="text-muted small mb-0">Bacon and American cheese.</p>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="card h-100 border-0 shadow-sm p-3">
+          <div class="d-flex justify-content-between align-items-baseline">
+            <h3 class="h5 fw-bold mb-1">Ham it Up</h3><span class="fw-bold text-dark">$9.95</span>
+          </div>
+          <p class="text-muted small mb-0">Ham, tomato, onion, and cheddar.</p>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="card h-100 border-0 shadow-sm p-3">
+          <div class="d-flex justify-content-between align-items-baseline">
+            <h3 class="h5 fw-bold mb-1">Mediterranean</h3><span class="fw-bold text-dark">$9.95</span>
+          </div>
+          <p class="text-muted small mb-0">Tomato, spinach, basil, feta, and red onion.</p>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="card h-100 border-0 shadow-sm p-3">
+          <div class="d-flex justify-content-between align-items-baseline">
+            <h3 class="h5 fw-bold mb-1">Veggific</h3><span class="fw-bold text-dark">$9.95</span>
+          </div>
+          <p class="text-muted small mb-0">Spinach, roasted veggies, and Swiss cheese.</p>
+        </div>
+      </div>
+
+      <div class="col-12 mt-5">
+        <h3 class="h4 fw-bold mb-0">Bagels and Toast</h3>
+        <p class="text-muted small mb-0">Your choice of plain, sesame, or everything bagel. Gluten-free bagel +$1.50.</p>
+      </div>
+      <div class="col-md-6">
+        <div class="card h-100 border-0 shadow-sm p-3">
+          <div class="d-flex justify-content-between align-items-baseline">
+            <h3 class="h5 fw-bold mb-1">Bagel + Cream Cheese, Jelly or Butter</h3><span class="fw-bold text-dark">$3.75</span>
+          </div>
+          <p class="text-muted small mb-0">Your choice of cream cheese, jelly, and/or butter.</p>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="card h-100 border-0 shadow-sm p-3">
+          <div class="d-flex justify-content-between align-items-baseline">
+            <h3 class="h5 fw-bold mb-1">Bagel + Roasted Veggie Cream Cheese</h3><span class="fw-bold text-dark">$3.95</span>
+          </div><p class="text-muted small mb-0">A bagel served with roasted veggie cream cheese.</p>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="card h-100 border-0 shadow-sm p-3">
+          <div class="d-flex justify-content-between align-items-baseline">
+            <h3 class="h5 fw-bold mb-1">The Veggie</h3><span class="fw-bold text-dark">$5.95</span>
+          </div><p class="text-muted small mb-0">Veggie cream cheese, spinach, tomato, and alfalfa sprouts on a bagel.</p>
+        </div>
+      </div>
+
+      <div class="col-md-6">
+        <div class="card h-100 border-0 shadow-sm p-3">
+          <div class="d-flex justify-content-between align-items-baseline">
+            <h3 class="h5 fw-bold mb-1">Toast & Jam</h3><span class="fw-bold text-dark">$2.50 · $3.50 · $4.75</span>
+          </div><p class="text-muted small mb-0">Multigrain, sourdough, or gluten-free toast with seasonal jam.</p>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="card h-100 border-0 shadow-sm p-3">
+          <div class="d-flex justify-content-between align-items-baseline">
+            <h3 class="h5 fw-bold mb-1">Avocado Toast</h3>
+            <span class="fw-bold text-dark">$4.95</span>
+          </div>
+          <p class="text-muted small mb-0">Avocado toast topped with everything bagel sprinkle.</p>
+        </div>
+      </div>
+
+      <div class="col-12 mt-5">
+        <h3 class="h4 fw-bold mb-0">Granola and Oatmeal</h3>
+        <p class="text-muted small mb-0"><strong>Add-ins:</strong> For $0.50: maple syrup, brown sugar, honey, chia seeds, flax seeds, craisins, almond milk, or oat milk. For $1.00: berries, bananas, peanut butter, honey-roasted almonds, or granola.</p>
+      </div>
+      <div class="col-md-6">
+        <div class="card h-100 border-0 shadow-sm p-3">
+          <div class="d-flex justify-content-between align-items-baseline">
+            <h3 class="h5 fw-bold mb-1">Steel Cut Oatmeal</h3><span class="fw-bold text-dark">$3.95</span>
+          </div><p class="text-muted small mb-0">Steel cut oats made with hot water or milk.</p>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="card h-100 border-0 shadow-sm p-3">
+          <div class="d-flex justify-content-between align-items-baseline">
+            <h3 class="h5 fw-bold mb-1">Granola Parfait</h3><span class="fw-bold text-dark">$5.25 · $6.50</span>
+          </div><p class="text-muted small mb-0">Granola, vanilla yogurt, and fruit. To go $5.25; here $6.50.</p>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="card h-100 border-0 shadow-sm p-3">
+          <div class="d-flex justify-content-between align-items-baseline">
+            <h3 class="h5 fw-bold mb-1">Fruit Bowl</h3><span class="fw-bold text-dark">$5.25</span>
+          </div><p class="text-muted small mb-0">A bowl of fresh fruit.</p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- SECTION 5: LUNCH & SANDWICHES -->
+  <section id="lunch" class="mb-5">
+    <h2 class="border-bottom pb-2 fw-bold full-menu-section-heading">
+       Lunch & Sandwiches
+    </h2>
+    <div class="row g-4 mt-1">
+
+      <div class="col-12">
+        <h3 class="h4 fw-bold">Salads</h3>
+        <p class="text-muted small">Dressings: red wine vinaigrette, raspberry balsamic, or honey Dijon.</p>
+      </div>
+      <div class="col-md-6">
+        <div class="card h-100 border-0 shadow-sm p-3">
+          <div class="d-flex justify-content-between align-items-baseline">
+            <h3 class="h5 fw-bold mb-1">Strawberry & Spinach</h3><span class="fw-bold text-dark">$10.95</span>
+          </div><p class="text-muted small mb-0">Baby spinach, strawberries, feta, honey-roasted almonds, and raspberry balsamic dressing.</p>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="card h-100 border-0 shadow-sm p-3">
+          <div class="d-flex justify-content-between align-items-baseline">
+            <h3 class="h5 fw-bold mb-1">Garden Salad</h3><span class="fw-bold text-dark">$9.95</span>
+          </div><p class="text-muted small mb-0">Lettuce, tomato, carrots, cucumber, and red onion.</p>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="card h-100 border-0 shadow-sm p-3">
+          <div class="d-flex justify-content-between align-items-baseline">
+            <h3 class="h5 fw-bold mb-1">Bacon, Turkey & Baby Spinach</h3><span class="fw-bold text-dark">$12.95</span>
+          </div><p class="text-muted small mb-0">Avocado, tomato, red onion, and honey Dijon dressing.</p>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="card h-100 border-0 shadow-sm p-3">
+          <div class="d-flex justify-content-between align-items-baseline">
+            <h3 class="h5 fw-bold mb-1">Add a Scoop</h3><span class="fw-bold text-dark">+$5.50</span>
+          </div><p class="text-muted small mb-0">Add a scoop of tuna salad or chicken salad.</p>
+        </div>
+      </div>
+      <div class="col-12"><h3 class="h4 fw-bold">Sandwiches</h3><p class="text-muted small">Choose American, Cheddar, or Swiss. Gluten-free bread or bagel +$1.50.</p></div>
+      <div class="col-md-6">
+        <div class="card h-100 border-0 shadow-sm p-3">
+          <div class="d-flex justify-content-between align-items-baseline">
+            <h3 class="h5 fw-bold mb-1">Elcy's Chicken Salad</h3>
+            <span class="fw-bold text-dark">$10.95</span>
+          </div>
+          <p class="text-muted small mb-0">Chicken salad, lettuce, tomato, red onion served on a fresh croissant.</p>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="card h-100 border-0 shadow-sm p-3">
+          <div class="d-flex justify-content-between align-items-baseline">
+            <h3 class="h5 fw-bold mb-1">Ham & Swiss</h3><span class="fw-bold text-dark">$10.95</span>
+          </div><p class="text-muted small mb-0">Grilled onions, spinach, apricot jam, and Dijon mayo on multigrain.</p>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="card h-100 border-0 shadow-sm p-3">
+          <div class="d-flex justify-content-between align-items-baseline">
+            <h3 class="h5 fw-bold mb-1">Turkey & Cheddar</h3><span class="fw-bold text-dark">$10.95</span>
+          </div><p class="text-muted small mb-0">Grilled onions, fresh pickle, tomato, and Dijon mayo on multigrain.</p>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="card h-100 border-0 shadow-sm p-3">
+          <div class="d-flex justify-content-between align-items-baseline">
+            <h3 class="h5 fw-bold mb-1">Elcy's Tuna Salad</h3><span class="fw-bold text-dark">$10.50</span>
+          </div><p class="text-muted small mb-0">Tuna salad, lettuce, tomato, and Cheddar on multigrain.</p>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="card h-100 border-0 shadow-sm p-3">
+          <div class="d-flex justify-content-between align-items-baseline">
+            <h3 class="h5 fw-bold mb-1">Spicy Turkey Avocado BLT</h3><span class="fw-bold text-dark">$10.95</span>
+          </div><p class="text-muted small mb-0">Also known as “The STAB,” with chipotle mayo on sourdough.</p>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="card h-100 border-0 shadow-sm p-3">
+          <div class="d-flex justify-content-between align-items-baseline">
+            <h3 class="h5 fw-bold mb-1">Classic BLT</h3><span class="fw-bold text-dark">$9.95</span>
+          </div><p class="text-muted small mb-0">Bacon, lettuce, and tomato with mayo on sourdough.</p>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="card h-100 border-0 shadow-sm p-3">
+          <div class="d-flex justify-content-between align-items-baseline">
+            <h3 class="h5 fw-bold mb-1">California Turkey</h3><span class="fw-bold text-dark">$10.95</span>
+          </div><p class="text-muted small mb-0">Tomato, avocado, alfalfa sprouts, red onion, lettuce, and mayo on multigrain.</p>
+        </div>
+      </div>
+
+      <div class="col-12"><h3 class="h4 fw-bold">Soups</h3></div>
+      <div class="col-md-6">
+        <div class="card h-100 border-0 shadow-sm p-3">
+          <div class="d-flex justify-content-between align-items-baseline">
+            <h3 class="h5 fw-bold mb-1">Soup of the Day</h3><span class="fw-bold text-dark">Cup $5.95 · Bowl $6.95</span>
+          </div><p class="text-muted small mb-0">Ask for the daily selection. Chowder or chili +$1.00.</p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+</div>
+
+<!-- Category tabs: highlight the tab the customer clicks, and the tab in the address (like #smoothies) when the page opens -->
+<script>
+  const menuTabs = document.querySelectorAll('#menu-tabs .nav-link');
+
+  // Remove the highlight from every tab, then add it to the chosen one
+  function highlightTab(chosenTab) {
+    menuTabs.forEach((tab) => tab.classList.remove('menu-tab-active'));
+    chosenTab.classList.add('menu-tab-active');
+  }
+
+  // When a tab is clicked, highlight it (the link still jumps to its section)
+  menuTabs.forEach((tab) => {
+    tab.addEventListener('click', () => highlightTab(tab));
+  });
+
+  // If the page opens with a section in the address, highlight that tab
+  const tabFromAddress = document.querySelector(`#menu-tabs .nav-link[href="${window.location.hash}"]`);
+  if (tabFromAddress) {
+    highlightTab(tabFromAddress);
+  }
+</script>
+
+{% endblock %}

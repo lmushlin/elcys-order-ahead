@@ -1,0 +1,101 @@
+/* Admin Menu Management */
+
+/* Menu table */
+
+.admin-menu-table {
+    table-layout: fixed;
+    overflow-wrap: anywhere;
+}
+
+.admin-menu-item-column {
+    width: 39%;
+}
+
+.admin-menu-detail-column {
+    width: 10%;
+}
+
+.admin-menu-availability-column {
+    width: 20.5%;
+}
+
+/* Option group heading: same widths as the table columns (name | categories | switch) */
+.option-group-name {
+    width: 39%;
+}
+
+.option-group-categories {
+    flex: 1;
+}
+
+.option-group-toggle {
+    width: 20.5%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    white-space: nowrap;
+}
+
+.admin-menu-table .form-switch {
+    white-space: nowrap;
+}
+
+.new-badge {
+    background-color: #F5AC1F;
+    color: #382915;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 2px 10px;
+    border-radius: 999px;
+    margin-left: 8px;
+}
+
+/* Availability toggle */
+
+.availability-toggle {
+    width: 2.6em !important;
+    height: 1.4em;
+    cursor: pointer;
+}
+
+.availability-toggle:checked {
+    background-color: #F5AC1F;
+    border-color: #F5AC1F;
+}
+
+.availability-toggle:focus {
+    border-color: #F5AC1F;
+    box-shadow: 0 0 0 3px rgba(245, 172, 31, 0.25);
+}
+
+.form-switch .form-check-label {
+    color: #75664F;
+    margin-left: 6px;
+    padding-top: 2px;
+}
+
+/* Save button and confirmation */
+
+.admin-btn-primary {
+    background-color: #F5AC1F;
+    color: #382915;
+    border-radius: 10px;
+    font-weight: bold;
+    padding: 10px 24px;
+}
+
+.admin-btn-primary:hover {
+    background-color: #E09A10;
+    color: #382915;
+}
+
+.admin-footnote {
+    color: #75664F;
+    font-size: 14px;
+    margin-top: 20px;
+}
+
+/* Thicker plus icon */
+.bi-plus-lg::before {
+    -webkit-text-stroke: 1px;
+}

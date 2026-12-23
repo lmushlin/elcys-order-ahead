@@ -1,0 +1,9 @@
+flask~=3.0.2
+werkzeug~=3.0.1
+SQLAlchemy~=2.0.29
+Flask-SQLAlchemy~=3.1.1
+Flask-Login~=0.6.3
+pandas~=2.2.2
+plotly~=5.20.0
+squareup==46.0.0.20260916
+google-genai~=3.6.1

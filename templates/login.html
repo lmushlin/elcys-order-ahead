@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{# Use the same Login wording in the browser title, heading, and submit button. #}
+{% block title %}Elcy's Staff Login{% endblock %}
+{% block content %}
+{# Center the staff login card on the page. #}
+<div class="container">
+    <div class="row min-vh-100 align-items-center justify-content-center">
+        <div class="col-md-12 text-center">
+            <div class="center-card">
+                <h1>Elcy's Staff Login</h1>
+                <p class="text-muted">Order-ahead management</p>
+                {# Send the staff member's credentials to the login route. #}
+                <form action="{{ url_for('login') }}" method="post" class="form-card text-start">
+
+                    {# Collect the staff account email address. #}
+                    <div class="form-group">
+                        <label for="email" class="form-label">Email</label>
+                        <input type="email" name="email" placeholder="name@example.com" id="email" class="form-control" autocomplete="username" required>
+                    </div>
+
+                    {# Collect the password for the account. #}
+                    <div class="form-group">
+                        <label for="password" class="form-label">Password</label>
+                        <input type="password" name="password" placeholder="Password" id="password" class="form-control" autocomplete="current-password" required>
+                    </div>
+
+                    {# Submit the credentials for authentication. #}
+                    <button type="submit" class="brand-btn-primary">Login</button>
+                </form>
+                {# Tell staff where to get help if they forget their password. #}
+                <p class="text-muted">Forgot your password? Ask your administrator.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{# No footer on this page #}
+{% block footer %}{% endblock %}

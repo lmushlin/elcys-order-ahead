@@ -1,0 +1,453 @@
+/* === Page backgrounds === */
+
+/* Cream background on every page */
+body {
+    background-color: #FBF8F3;
+}
+
+/* Cream background class used by base.html */
+.brand-background {
+    background-color: #FBF8F3;
+}
+
+/* Plain white background */
+.neutral-background {
+    background-color: #FFFFFF;
+}
+
+/* === Cards === */
+
+/* White rounded box with a tan outline */
+.center-card {
+    display: inline-block;
+    background-color: #FFFFFF;
+    border-radius: 16px;
+    padding: 40px;
+    outline: 1px solid #E6DDCF;
+    text-align: center;
+}
+
+/* === Forms === */
+
+/* Centered single-column form, like the login form */
+.form-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: stretch;
+    gap: 12px;
+    width: 100%;
+    max-width: 400px;
+    margin: 0 auto;
+    margin-bottom: 24px;
+    margin-top: 24px;
+}
+
+/* === Typography === */
+
+/* Brown-gray secondary text */
+.text-muted {
+    color: #75664F;
+    font-size: 16px;
+    font-weight: 400;
+    font-family: 'Inter', sans-serif;
+    margin: 0;
+}
+
+/* === Buttons === */
+
+/* Main yellow button */
+.brand-btn-primary {
+    background-color: #F5AC1F;
+    color: #382915;
+    border-radius: 10px;
+    border: none;
+    padding: 12px;
+    font-size: 16px;
+    font-weight: bold;
+    font-family: 'Inter', sans-serif;
+}
+
+/* === Logo === */
+
+/* White rounded box around the logo */
+.brand-logo-link {
+    display: flex;
+    align-items: center;
+    width: fit-content;
+    padding: 4px 8px;
+    background-color: #FFFFFF;
+    border-radius: 10px;
+}
+
+/* Logo height in the nav bars */
+.brand-logo {
+    height: 44px;
+}
+
+/* === Order navigation (order ahead, checkout and confirmation) === */
+
+/* Dark brown top bar */
+.order-header {
+    background-color: #382915;
+    padding: 20px 0;
+}
+
+/* Yellow "Order Ahead" or "Back to Menu" text */
+.order-header-label {
+    color: #F5AC1F;
+    font-weight: 600;
+}
+
+/* "Local. Different. Better." centered in the brown bar on computers and tablets */
+.order-header-tagline {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    margin: 0;
+    color: #FFFFFF;
+    white-space: nowrap;
+}
+
+/* On phones, keep the slogan on the same row as the logo and shrink the text to fit the screen */
+@media (max-width: 767px) {
+    .order-header-tagline {
+        position: static;
+        transform: none;
+        flex: 1;
+        margin: 0 0 0 12px;
+        font-size: clamp(0.85rem, 4.5vw, 1.25rem);
+        line-height: 1.2;
+        text-align: left;
+        white-space: normal;
+    }
+}
+
+/* Keep flashed messages visible above the page as toast-style notifications. */
+.flash-alert-stack {
+    position: fixed;
+    top: 16px;
+    left: 50%;
+    z-index: 2000;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: min(600px, calc(100% - 32px));
+    transform: translateX(-50%);
+    pointer-events: none;
+}
+
+.flash-alert {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 0;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+    opacity: 1;
+    transition: opacity 250ms ease;
+    pointer-events: auto;
+}
+
+.flash-alert-hidden {
+    opacity: 0;
+}
+
+/* === Footer === */
+
+/* Dark brown footer background */
+.site-footer {
+    background-color: #382915;
+}
+
+/* Light tan footer text */
+.site-footer-muted {
+    color: #D9CDB8;
+}
+
+/* Footer links without underlines */
+.site-footer-link {
+    color: #D9CDB8;
+    text-decoration: none;
+}
+
+/* Footer links turn yellow on hover */
+.site-footer-link:hover {
+    color: #F5AC1F;
+}
+
+/* Divider line in the footer */
+.site-footer-rule {
+    border-color: #75664F;
+    opacity: 1;
+}
+
+/* === Customer pages (order ahead and customize) === */
+
+/* Narrow, phone-width column for ordering */
+.customer-page {
+    max-width: 480px;
+    margin: 0 auto;
+    padding-left: 16px;
+    padding-right: 16px;
+}
+
+/* Space at the bottom so the View Order bar does not cover content */
+main.customer-page {
+    padding-bottom: 100px;
+}
+
+/* Bar behind the View Order and Add to Order buttons */
+.customer-bar {
+    background-color: #FBF8F3;
+    padding: 16px 0;
+}
+
+/* Big yellow customer button */
+.customer-btn {
+    background-color: #F5AC1F;
+    color: #382915;
+    border-radius: 10px;
+    font-weight: bold;
+    padding: 14px;
+}
+
+/* Darker yellow on hover */
+.customer-btn:hover {
+    background-color: #E09A10;
+    color: #382915;
+}
+
+/* Grayed out when the button cannot be used */
+.customer-btn:disabled {
+    background-color: #DED3C3;
+    color: #8C7B63;
+}
+
+/* === Staff pages (admin and kitchen) === */
+
+/* Wide centered column for staff pages */
+.staff-page {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding-left: 24px;
+    padding-right: 24px;
+}
+
+/* Staff page headings */
+.staff-title {
+    color: #382915;
+    font-size: 28px;
+    font-weight: bold;
+    margin-bottom: 4px;
+}
+
+/* White box that holds a staff table */
+.staff-card {
+    background-color: #FFFFFF;
+    border: 1px solid #E6DDCF;
+    border-radius: 14px;
+    overflow: hidden;
+}
+
+/* Staff table header cells */
+.staff-table th {
+    background-color: #FBF8F3;
+    color: #75664F;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 14px 24px;
+}
+
+/* Staff table body cells */
+.staff-table td {
+    color: #382915;
+    padding: 16px 24px;
+    vertical-align: middle;
+}
+
+/* Staff text boxes and dropdowns */
+.staff-input {
+    border: 1px solid #CFC3B0;
+    border-radius: 10px;
+    padding: 10px 14px;
+}
+
+/* Yellow glow on the box being typed in */
+.staff-input:focus {
+    border-color: #F5AC1F;
+    box-shadow: 0 0 0 3px rgba(245, 172, 31, 0.25);
+}
+
+/* === Staff navigation (admin and kitchen) === */
+
+/* Dark brown staff nav bar */
+.staff-nav {
+    display: flex;
+    align-items: center;
+    gap: 48px;
+    height: 72px;
+    padding: 0 16px;
+    background-color: #382915;
+    font-family: 'Inter', sans-serif;
+}
+
+/* Row of page links */
+.staff-nav-links {
+    display: flex;
+    gap: 32px;
+    height: 100%;
+}
+
+/* One nav link */
+.staff-nav-link {
+    display: flex;
+    align-items: center;
+    height: 100%;
+    color: #D9CDB8;
+    text-decoration: none;
+    border-bottom: 3px solid transparent;
+}
+
+/* Keep the POST logout control visually consistent with the navigation links. */
+button.staff-nav-link {
+    padding: 0;
+    font: inherit;
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+}
+
+/* Nav links turn white on hover */
+.staff-nav-link:hover {
+    color: #FFFFFF;
+}
+
+/* Current page link: white, bold, yellow underline */
+.staff-nav-link.active {
+    color: #FFFFFF;
+    font-weight: bold;
+    border-bottom-color: #F5AC1F;
+}
+
+/* Name and log out pushed to the right */
+.staff-nav-account {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    height: 100%;
+    margin-left: auto;
+}
+
+.staff-nav-account .staff-nav-link {
+    border-bottom: 0;
+}
+
+/* On phones, move the page links to their own row */
+@media (max-width: 767px) {
+    .staff-nav {
+        flex-wrap: wrap;
+        gap: 12px;
+        height: auto;
+        padding: 16px 16px 0;
+    }
+
+    .staff-nav-links {
+        order: 3;
+        width: 100%;
+        height: 44px;
+    }
+}
+
+/* Match the Kitchen Queue disclosure arrow on staff option groups. */
+.staff-option-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    cursor: pointer;
+}
+
+.staff-option-summary::-webkit-details-marker {
+    display: none;
+}
+
+.staff-option-chevron {
+    font-size: 18px;
+}
+
+details[open] > .staff-option-summary .staff-option-chevron {
+    transform: rotate(180deg);
+}
+
+/* === Edit and delete buttons (Manage Staff and checkout) === */
+
+/* Grey text buttons with an icon */
+.staff-action-btn {
+    color: #6C757D;
+    background: none;
+    border: none;
+    font-weight: 600;
+}
+
+.staff-action-edit:hover {
+    color: #0D6EFD;
+}
+
+.staff-action-delete:hover {
+    color: #DC3545;
+}
+
+/* Confirmation popup (Manage Staff and checkout) */
+.staff-modal {
+    width: 440px;
+    max-width: 90vw;
+    padding: 28px;
+    background-color: #FFFFFF;
+    color: #382915;
+    border: 1px solid #E6DDCF;
+    border-radius: 16px;
+    box-shadow: 0 8px 24px rgba(56, 41, 21, 0.25);
+}
+
+/* Dim the page behind the popup */
+.staff-modal::backdrop {
+    background-color: rgba(56, 41, 21, 0.4);
+}
+
+/* White outlined button */
+.admin-btn-secondary {
+    background-color: #FFFFFF;
+    color: #382915;
+    border: 2px solid #382915;
+    border-radius: 10px;
+    font-weight: bold;
+    padding: 8px 20px;
+}
+
+.admin-btn-secondary:hover {
+    background-color: #382915;
+    color: #FFFFFF;
+}
+
+/* Shared Unavailable badge for the customer menu and customization options. */
+.status-badge {
+    display: inline-block;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 999px;
+}
+
+.badge-paused {
+    background-color: #FBE7B0;
+    color: #5C4300;
+}
+
+/* Selected tab (Full Menu categories, and Items / Item Options on staff pages): yellow background and bold text */
+.nav-pills .menu-tab-active {
+    background-color: #ffc107;
+    border-color: #ffc107;
+    font-weight: 700;
+}

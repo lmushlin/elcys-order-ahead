@@ -1,0 +1,61 @@
+{# One expandable card is rendered for the current order from the queue loop. #}
+<details class="kitchen-order">
+    {# The collapsed row shows the order ID, customer, wait time, and expand icon. #}
+    <summary class="kitchen-order-summary">
+        <span class="kitchen-summary-id">#A-{{ order.id }}</span>
+        <span class="kitchen-summary-customer">{{ order.customer }}</span>
+        {% include 'partials/kitchen_time_badge.html' %}
+        <span class="kitchen-expand" aria-hidden="true">⌄</span>
+    </summary>
+    {# The expanded area repeats key details and shows all drinks and actions. #}
+    <div class="kitchen-order-detail">
+        <div class="kitchen-order-heading">
+            <h3>#A-{{ order.id }}</h3>
+            {% include 'partials/kitchen_time_badge.html' %}
+        </div>
+        <p class="kitchen-customer">{{ order.customer }}</p>
+        {# Loop through the saved drinks, modifiers, and optional notes. #}
+        {% for item in order['items'] %}
+        <div class="kitchen-items">
+            <p class="mb-1">{{ item.name }}</p>
+            {% for modifier in item.modifiers %}<p class="mb-1">{{ modifier }}</p>{% endfor %}
+            {% if item.notes %}<p class="mb-1">Note: {{ item.notes }}</p>{% endif %}
+        </div>
+        {% else %}<p class="kitchen-items">No items recorded.</p>{% endfor %}
+        {# The main action advances status, while Ticket opens this order's GET page. #}
+        <div class="kitchen-actions">
+            <form action="{{ url_for('update_order_status') }}" method="post" class="kitchen-status-form">
+                <input type="hidden" name="order_id" value="{{ order.id }}">
+                <input type="hidden" name="previous_status" value="{{ order.status }}">
+                <button type="submit" name="status" value="{{ order.action }}" class="brand-btn-primary kitchen-button">
+                    {# Icon for the next step: start, ready, or picked up #}
+                    <i class="bi {{ {'In Prep': 'bi-fire', 'Ready': 'bi-check2-circle'}.get(order.action, 'bi-bag-check') }} me-2" aria-hidden="true"></i>{{ order.action }}
+                </button>
+                {# In Prep and Ready orders can be moved back one step if advanced by mistake. #}
+                {% if order.back_action %}
+                <button type="submit" name="status" value="{{ order.back_action }}" class="kitchen-button kitchen-ticket">
+                    <i class="bi bi-arrow-counterclockwise me-2" aria-hidden="true"></i>Move back
+                </button>
+                {% endif %}
+            </form>
+            <a href="{{ url_for('kitchen', order_id=order.id) }}" class="kitchen-button kitchen-ticket"><i class="bi bi-receipt me-2" aria-hidden="true"></i>Ticket</a>
+            {# Native details/summary asks for confirmation before the cancel POST form appears. #}
+            <details class="kitchen-cancel-confirm">
+                <summary><i class="bi bi-trash me-2" aria-hidden="true"></i>Remove</summary>
+                <div class="kitchen-cancel-popup">
+                    <p>Are you sure you want to remove this order?</p>
+                    <div class="kitchen-remove-actions">
+                        <a href="{{ url_for('kitchen_queue') }}" class="kitchen-button kitchen-close-popup">Exit</a>
+                        <form action="{{ url_for('update_order_status') }}" method="post" class="kitchen-status-form">
+                            <input type="hidden" name="order_id" value="{{ order.id }}">
+                            <input type="hidden" name="previous_status" value="{{ order.status }}">
+                            <button type="submit" name="status" value="Cancelled" class="kitchen-button kitchen-cancel">
+                                Remove
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </details>
+        </div>
+    </div>
+</details>

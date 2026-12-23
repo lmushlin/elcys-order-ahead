@@ -1,0 +1,144 @@
+/* Homepage */
+
+/* Top banner - storefront photo with a dark overlay so the white text is readable */
+
+.hero-banner {
+    background-image: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url('../images/storefront.png');
+    background-size: cover;
+    background-position: center;
+}
+
+/* Google map */
+
+.map-frame {
+    width: 100%;
+    height: 250px;
+    border: 0;
+}
+
+/* Section headings */
+
+.section-title {
+    color: #382915;
+    font-weight: bold;
+}
+
+.section-subtitle {
+    color: #75664F;
+    font-size: 18px;
+    margin-bottom: 0;
+}
+
+/* Owners' motto in the welcome section */
+
+.home-motto {
+    color: #B07A0C;
+    font-size: 20px;
+    font-style: italic;
+    font-weight: 600;
+}
+
+/* Homepage photos: full column width, rounded like the coffee cards, cropped to fill */
+
+.home-photo {
+    display: block;
+    width: 100%;
+    height: auto;
+    object-fit: cover;
+    border: 1px solid #E6DDCF;
+    border-radius: 14px;
+}
+
+/* Coffee photos share one shape so the row lines up */
+.coffee-photos .home-photo {
+    aspect-ratio: 4 / 5;
+}
+
+/* Keep the gift card sign and the cup handle in view when cropped */
+.home-photo-top {
+    object-position: top;
+}
+
+.home-photo-right {
+    object-position: right;
+}
+
+/* Coffee cards */
+
+.coffee-section {
+    background-color: #FBF8F3;
+}
+
+.coffee-card {
+    background-color: #FFFFFF;
+    border: 1px solid #E6DDCF;
+    border-radius: 14px;
+    padding: 24px;
+}
+
+.coffee-name {
+    color: #382915;
+    font-size: 20px;
+    font-weight: bold;
+    margin-bottom: 4px;
+}
+
+.coffee-notes {
+    color: #B07A0C;
+    font-style: italic;
+    font-weight: 600;
+    margin-bottom: 12px;
+}
+
+.coffee-description {
+    color: #5C4E3A;
+    font-size: 15px;
+    margin-bottom: 12px;
+}
+
+.coffee-more summary {
+    color: #382915;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    margin-bottom: 12px;
+}
+
+.coffee-badge {
+    display: inline-block;
+    background-color: #E6F4EA;
+    color: #1E6B34;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 3px 12px;
+    border-radius: 999px;
+}
+
+/* Reviews */
+
+.review-stars {
+    color: #F5AC1F;
+    font-size: 24px;
+    margin-bottom: 12px;
+}
+
+.review-quote {
+    color: #382915;
+    font-size: 20px;
+    font-style: italic;
+    max-width: 700px;
+    margin: 0 auto 8px auto;
+}
+
+.review-author {
+    color: #75664F;
+    font-weight: 600;
+}
+
+.rating-chip {
+    background-color: #FBF8F3;
+    border: 1px solid #E6DDCF;
+    border-radius: 999px;
+    color: #382915;
+    padding: 8px 18px;
+}

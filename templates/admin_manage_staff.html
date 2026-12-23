@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Staff | Elcy's Cafe{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin_menu.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin_ai_chat.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin_manage_staff.css') }}">
+{% endblock %}
+
+{% block content %}
+
+{% include 'partials/admin_nav.html' %}
+
+<!-- Staff account list -->
+<main class="staff-page py-4">
+    <div class="row">
+        <div class="col-md-12 d-flex justify-content-between align-items-center mb-4">
+            <h1 class="staff-title">Manage Staff</h1>
+            <button type="button" class="btn admin-btn-primary" popovertarget="add-staff"><i class="bi bi-plus-lg" aria-hidden="true"></i> Add Staff</button>
+        </div>
+    </div>
+    <div class="staff-card">
+        <table class="table staff-table mb-0">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                {# True on the signed-in admin's own row (also used by the edit popup) #}
+                {% set is_self = user.user_account_id == current_user.user_account_id %}
+                <tr>
+                    <td>{{ user.name }}</td>
+                    <td>{{ user.email }}</td>
+                    <td>{{ user.role.title() }}</td>
+                    <td>
+                        <button type="button" class="btn staff-action-btn staff-action-edit" popovertarget="edit-{{ user.user_account_id }}"><i class="bi bi-pencil" aria-hidden="true"></i> Edit</button>
+                        {% if not is_self %}
+                        <button type="button" class="btn staff-action-btn staff-action-delete" popovertarget="delete-{{ user.user_account_id }}"><i class="bi bi-trash" aria-hidden="true"></i> Delete</button>
+                        {% endif %}
+                        <!-- Edit popup for this staff member -->
+                        {% include 'admin_manage_staff_form.html' %}
+                        <!-- Delete confirmation popup for this staff member (admins can't delete themselves) -->
+                        {% if not is_self %}
+                        <div id="delete-{{ user.user_account_id }}" class="staff-modal" popover>
+                            <h2 class="staff-title mb-3">Delete {{ user.name }}?</h2>
+                            <p class="mb-4">This can't be undone.</p>
+                            <form method="post" action="{{ url_for('admin_manage_staff_delete', user_id=user.user_account_id) }}" class="d-flex justify-content-end gap-2">
+                                <button type="button" class="btn admin-btn-secondary" popovertarget="delete-{{ user.user_account_id }}" popovertargetaction="hide">Cancel</button>
+                                <button type="submit" class="btn btn-danger">Yes, delete</button>
+                            </form>
+                        </div>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Add staff popup -->
+    {% include 'admin_manage_staff_form.html' %}
+
+</main>
+
+{# Ask Elcy AI button and chat panel #}
+{% include 'partials/admin_ai_chat.html' %}
+
+{% endblock %}
+
+{# No footer on this page #}
+{% block footer %}{% endblock %}

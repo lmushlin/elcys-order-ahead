@@ -1,0 +1,17 @@
+/* Role-aware staff navigation keeps additional admin links readable at all widths. */
+.staff-nav-role { gap: 24px; }
+.staff-nav-role .staff-nav-links { gap: 20px; }
+/* Long employee or administrator names may break instead of widening the page. */
+.staff-nav-role .staff-nav-account span { overflow-wrap: anywhere; }
+/* On tablets, links move to a full-width second row and remain easy to tap. */
+@media (max-width: 1199px) {
+    .staff-nav-role { flex-wrap: wrap; gap: 12px; height: auto; padding: 12px 16px 0; }
+    .staff-nav-role .staff-nav-account { min-width: 0; height: auto; flex-wrap: wrap; justify-content: flex-end; }
+    .staff-nav-role .staff-nav-links { order: 3; width: 100%; height: auto; flex-wrap: wrap; gap: 0 20px; }
+    .staff-nav-role .staff-nav-link { min-height: 44px; }
+}
+/* On small phones, reduce link spacing and type size so the navigation fits. */
+@media (max-width: 400px) {
+    .staff-nav-role .staff-nav-account { flex: 1; gap: 0 12px; font-size: 14px; }
+    .staff-nav-role .staff-nav-links { gap: 0 16px; font-size: 14px; }
+}

@@ -1,0 +1,43 @@
+<!-- Site footer shown at the bottom of customer pages -->
+<footer class="site-footer text-white pt-5 pb-3">
+    <div class="container">
+        <div class="row gy-4">
+
+            <!-- Cafe name and tagline -->
+            <div class="col-md-4">
+                <h2 class="h5 fw-bold">Elcy's Cafe</h2>
+                <p class="site-footer-muted mb-0">Local. Different. Better.</p>
+                <p class="site-footer-muted">Fresh coffee and food right at the Glenside station.</p>
+            </div>
+
+            <!-- Links to the main customer pages -->
+            <div class="col-6 col-md-4">
+                <h2 class="h6 fw-bold text-uppercase">Explore</h2>
+                <ul class="list-unstyled mb-0">
+                    <li><a href="/menu" class="site-footer-link">Full Menu</a></li>
+                    <li><a href="/order" class="site-footer-link">Order Ahead</a></li>
+                    <li><a href="/#about" class="site-footer-link">About</a></li>
+                    <li><a href="/#reviews" class="site-footer-link">Reviews</a></li>
+                </ul>
+            </div>
+
+            <!-- Address, phone, and hours for elcy's cafe -->
+            <div class="col-6 col-md-4">
+                <h2 class="h6 fw-bold text-uppercase">Visit Us</h2>
+                <p class="site-footer-muted mb-1">1 West Glenside Ave, Glenside, PA 19038</p>
+                <p class="site-footer-muted mb-1">(215) 884-5600</p>
+                {% for days, hours in business_hours %}
+                <p class="site-footer-muted mb-{{ '0' if loop.last else '1' }}">{{ days }}: {{ hours }}</p>
+                {% endfor %}
+            </div>
+
+        </div>
+
+        <hr class="site-footer-rule my-4">
+
+        <!-- Copyright information -->
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
+            <p class="site-footer-muted small mb-0">Copyright © 2026 Elcy's Cafe | All Rights Reserved</p>
+        </div>
+    </div>
+</footer>

@@ -1,0 +1,231 @@
+{% extends "base.html" %}
+
+{% block title %}Order Confirmation{% endblock %}
+
+{% block extra_css %}
+<!-- Page-specific order confirmation styling -->
+<link rel="stylesheet" href="{{ url_for('static', filename='css/order_confirmation.css') }}">
+
+<!-- Refresh the page every 15 seconds so the customer sees updated order status -->
+<meta http-equiv="refresh" content="15">
+{% endblock %}
+
+{% block content %}
+
+{# Status steps shown to the customer; "Ready" is shown as "Ready for Pickup" #}
+{% set steps = [('Received', 'Received'), ('In Prep', 'In Prep'), ('Ready', 'Ready for Pickup')] %}
+{% set lifecycle = ['Received', 'In Prep', 'Ready', 'Completed'] %}
+{% set current_step = lifecycle.index(order.status) if order.status in lifecycle else -1 %}
+{# Estimate has passed but the kitchen hasn't marked it Ready yet #}
+{% set almost_ready = minutes_left == 0 and order.status in ['Received', 'In Prep'] %}
+
+<!-- Shared customer order navigation -->
+{% include 'partials/order_nav.html' %}
+
+<!-- Main order confirmation content -->
+<div class="container py-4 order-confirmation-container">
+    <div class="row justify-content-center">
+        <div class="col-12 col-md-10">
+
+<!-- Order number and payment status (from the Order table) -->
+<div class="card">
+
+    <div class="card-header order-confirmation-header">
+        <div class="d-flex justify-content-between align-items-center">
+
+            <h1 class="h3 mb-0">
+                Order #{{ order.order_id }}
+            </h1>
+
+            <span class="badge bg-success order-confirmation-paid">
+                Paid
+            </span>
+
+        </div>
+    </div>
+
+    <div class="card-body">
+
+        <h2 class="h3 mb-1">
+            {% if order.status == 'Cancelled' %}This order was cancelled.{% else %}Thanks! Your order is in.{% endif %}
+        </h2>
+
+    </div>
+
+</div>
+
+<!-- =========================================================
+     CUSTOMER FEEDBACK SURVEY
+     Shown once the kitchen marks the order Ready and kept through
+     Completed. Hidden for Received, In Prep and Cancelled. The
+     15-second refresh adds or removes it as the status changes.
+     ========================================================= -->
+
+{% if order.status in ['Ready', 'Completed'] %}
+
+<section class="feedback-section" aria-labelledby="feedback-heading">
+
+    <div class="feedback-card">
+
+        <div class="feedback-icon" aria-hidden="true">
+            ✓
+        </div>
+
+        <div class="feedback-content">
+
+            {# The customer may not have picked up yet at Ready, so the label and message follow the status #}
+            <p class="feedback-label">
+                {% if order.status == 'Ready' %}ORDER READY{% else %}ORDER COMPLETE{% endif %}
+            </p>
+
+            <h2 id="feedback-heading" class="feedback-heading">
+                Thanks for visiting Elcy's!
+            </h2>
+
+            <p class="feedback-message">
+                {% if order.status == 'Ready' %}
+                Your order is ready at the counter. Once you've enjoyed it,
+                we'd love to hear
+                {% else %}
+                We hope you enjoyed your order.
+                We'd love to hear
+                {% endif %}
+                about your experience with Elcy's Order Ahead.
+            </p>
+
+            <p class="feedback-time">
+                Our survey only takes a few seconds.
+            </p>
+
+            <a
+                href="https://docs.google.com/forms/d/e/1FAIpQLSftuPZguBhD6upPPkkld2NmqUKX5znTqalf06ElnOZo-FJEfg/viewform?usp=dialog"
+                class="feedback-button"
+                target="_blank"
+                rel="noopener"
+                aria-label="Open the Elcy's Order Ahead feedback survey in a new tab"
+            >
+                Take Our Quick Survey
+            </a>
+
+            <p class="feedback-note">
+                Your feedback helps us improve the ordering experience.
+            </p>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endif %}
+
+<!-- Estimated ready time -->
+<div class="card mt-4 order-confirmation-pickup">
+    <div class="card-body">
+
+        <p class="text-muted mb-1">
+            Estimated ready time:
+        </p>
+
+        <h2 class="h4 mb-1">
+            {% if order.status in ['Ready', 'Completed'] %}
+            Ready now
+            {% elif almost_ready %}
+            {# Avoid showing "About 0 minutes" while the order is still being made #}
+            Almost ready, we're finishing your order.
+            {% elif minutes_left is not none %}
+            About {{ minutes_left }} minute{{ 's' if minutes_left != 1 }} ({{ order.estimated_ready_at.strftime('%I:%M %p').lstrip('0') }})
+            {% else %}
+            Not available
+            {% endif %}
+        </h2>
+
+        <p class="mb-0">
+            Pickup at Elcy's counter
+        </p>
+
+    </div>
+</div>
+
+<!-- Status tracker (from Order.status, updated by the kitchen) -->
+<div class="card mt-4 order-confirmation-status">
+    <div class="card-body">
+
+        <h2 class="h4 mb-3">
+            Order Status
+        </h2>
+
+    <div class="d-flex justify-content-between text-center order-confirmation-steps position-relative">
+
+        {% for status, label in steps %}
+        <div>
+            <span class="badge {{ 'bg-success' if loop.index0 <= current_step else 'bg-secondary' }} order-confirmation-step">{{ loop.index }}</span>
+            <p class="mt-2 mb-0">{{ label }}</p>
+        </div>
+        {% endfor %}
+
+    </div>
+        <hr>
+
+        <p class="mb-0 order-confirmation-current-status">
+            {% if order.status == 'Ready' %}
+            Now: <strong>Ready for Pickup</strong> · come to the counter
+            {% elif order.status == 'Completed' %}
+            Picked up. Enjoy!
+            {% elif order.status == 'Cancelled' %}
+            This order was cancelled. Please see the counter for a refund.
+            {% else %}
+            {# Only show remaining minutes while the estimate hasn't passed #}
+            Now: <strong>{{ order.status }}</strong>{% if minutes_left is not none and minutes_left > 0 %} · about {{ minutes_left }} min left{% endif %}
+            {% endif %}
+        </p>
+
+    </div>
+</div>
+
+<!-- Order summary (drinks and prices copied when they were ordered) -->
+<div class="card mt-4 order-confirmation-summary">
+    <div class="card-body">
+
+        <h2 class="h4 mb-3">
+            Order Summary
+        </h2>
+
+        {% for item in order_items %}
+        <div class="d-flex justify-content-between mb-2">
+            <span>
+                {{ item.quantity }}× {{ item.item_name }}{% if modifiers_by_item[item.order_item_id] %}
+                ({% for modifier in modifiers_by_item[item.order_item_id] %}{{ modifier.modifier_name }}{% if not loop.last %}, {% endif %}{% endfor %}){% endif %}
+            </span>
+            <span>${{ '%.2f'|format(line_totals[item.order_item_id]) }}</span>
+        </div>
+        {% endfor %}
+
+        <hr>
+
+        <div class="d-flex justify-content-between fw-bold">
+            <span>Total (with tax)</span>
+            <span>${{ '%.2f'|format(order.total) }}</span>
+        </div>
+
+    </div>
+
+</div>
+
+    <!-- Explain the automatic order-status refresh to the customer -->
+    <p class="text-muted text-center mt-3">
+        Updates automatically every 15 seconds. Keep this page to track your order.
+    </p>
+
+    <!-- Let the customer return to the menu and start another order -->
+    <div class="text-center mt-3">
+    <a href="{{ url_for('order_ahead') }}"
+       class="brand-btn-primary order-confirmation-button text-decoration-none d-inline-block">
+        Order Again
+    </a>
+    </div>
+    </div>
+</div>
+</div>
+
+{% endblock %}

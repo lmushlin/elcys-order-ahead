@@ -1,0 +1,159 @@
+{% extends 'base.html' %}
+
+{% block title %}Analytics & Insights | Elcy's Cafe{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin_analytics.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin_ai_chat.css') }}">
+{% endblock %}
+
+{% block content %}
+{% include 'partials/admin_nav.html' %}
+
+<main class="analytics-page">
+    <!-- Page title and date range picker -->
+    <header class="analytics-header">
+        <h1>Analytics & Insights</h1>
+        <form class="analytics-range" method="get" action="{{ url_for('admin_analytics') }}">
+            <label for="date-range" class="analytics-label">Showing</label>
+            <select id="date-range" name="date-range" class="analytics-select" onchange="this.form.submit()">
+                {% for value, (label, start) in date_ranges.items() %}
+                <option value="{{ value }}"{% if value == date_range %} selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </form>
+    </header>
+
+    <!-- Summary numbers, each tagged with its period -->
+    <section class="analytics-kpis row g-3 mb-3">
+        <h2 class="visually-hidden">Summary</h2>
+        <div class="col-6 col-lg-3">
+            <div class="center-card">
+                <div class="kpi-label-row">
+                    <p class="text-muted">Orders</p>
+                    <span class="kpi-tag">{{ period_label }}</span>
+                </div>
+                <p class="kpi-value">{{ period_orders }}</p><p class="kpi-period">{{ today_orders }} today</p>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="center-card">
+                <div class="kpi-label-row">
+                    <p class="text-muted">Revenue</p>
+                    <span class="kpi-tag">{{ period_label }}</span>
+                </div>
+                <p class="kpi-value">${{ '%.2f'|format(period_revenue) }}</p>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="center-card">
+                <div class="kpi-label-row">
+                    <p class="text-muted">Avg order value</p>
+                    <span class="kpi-tag">{{ period_label }}</span>
+                </div>
+                <p class="kpi-value">${{ '%.2f'|format(average_order) }}</p>
+            </div>
+        </div>
+        {# Growth in orders over the pre-launch baseline, green once it reaches the goal #}
+        <div class="col-6 col-lg-3">
+            <div class="center-card">
+                <div class="kpi-label-row">
+                    <p class="text-muted">Order growth</p>
+                    <span class="kpi-tag">{{ period_label }}</span>
+                </div>
+                {% if growth %}
+                <p class="kpi-value{% if growth.growth_percent >= goal_percent %} kpi-positive{% endif %}">+{{ '%.1f'|format(growth.growth_percent) }}%</p>
+                <p class="kpi-period">Goal: +{{ goal_percent }}% over baseline</p>
+                {% else %}
+                <p class="kpi-value">Closed</p>
+                <p class="kpi-period">Goal: +{{ goal_percent }}% over baseline · closed Sundays</p>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+
+    <!-- Orders by hour and top sellers side by side -->
+    <section class="analytics-charts row g-4 mb-3">
+        <div class="col-12 col-lg-6">
+            <div class="center-card analytics-card">
+                <div class="kpi-label-row mb-2">
+                    <h2 class="mb-0">Orders by hour</h2>
+                    <span class="kpi-tag">{{ period_label }}</span>
+                </div>
+                {# Show an empty-state message when the selected period has no orders. #}
+                {% if orders_by_hour_graph %}
+                <p class="kpi-period">{% if date_range == 'today' %}Orders today{% else %}Average per open day · Busiest day: {{ busiest_day }}{% endif %}</p>
+                <div id="orders-by-hour-graph"></div>
+                {% else %}
+                <p class="text-muted">No orders in this period yet. Orders appear here by hour once customers start ordering.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Five best-selling drinks -->
+        <div class="col-12 col-lg-6">
+            <div class="center-card analytics-card">
+                <div class="kpi-label-row mb-3">
+                    <h2 class="mb-0">Top sellers</h2>
+                    <span class="kpi-tag">{{ period_label }}</span>
+                </div>
+                {% for item_name, quantity_sold in top_sellers %}
+                    <div class="seller-row"><span class="seller-rank">{{ loop.index }}</span>
+                        <span class="seller-name">{{ item_name }}</span><span class="text-muted">{{ quantity_sold }} sold</span></div>
+                {% else %}<p class="text-muted">No items sold in this period yet. Best-selling items will appear here.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+
+    <!-- Latest orders and their status -->
+    <section class="center-card analytics-card">
+        <h2>Recent orders</h2>
+        <table class="orders-table">
+            <thead>
+                <tr>
+                    <th>Order</th>
+                    <th>Time</th>
+                    <th>Customer</th>
+                    <th>Total</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {# Reuse one row for each saved order, or show the empty state. #}
+                {% for order, customer_name in recent_orders %}
+                <tr>
+                    <td>#A-{{ order.order_id }}</td>
+                    <td>{{ order.placed_at.strftime('%b %d, %I:%M %p') }}</td>
+                    <td>{{ customer_name or 'Guest' }}</td>
+                    <td>{{ "$%.2f"|format(order.total or 0) }}</td>
+                    <td><span class="status-tag status-{{ order.status|lower|replace(' ', '-') }}">{{ order.status }}</span></td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5">No orders yet</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </section>
+
+    <p class="text-muted analytics-note">Based on online Order Ahead orders only. In-store sales are in Square.</p>
+</main>
+
+{% if orders_by_hour_graph %}
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+<script>
+    // Redraw the chart to fit its box when the window is resized
+    const hourFigure = JSON.parse('{{ orders_by_hour_graph|safe }}');
+    Plotly.newPlot('orders-by-hour-graph', hourFigure.data, hourFigure.layout, {responsive: true});
+</script>
+
+{% endif %}
+
+{# Ask Elcy AI button and chat panel #}
+{% include 'partials/admin_ai_chat.html' %}
+{% endblock %}
+
+{# No footer on this page #}
+{% block footer %}{% endblock %}

@@ -1,0 +1,741 @@
+/* Shared colors and page defaults. */
+
+.kitchen-page {
+    --kitchen-ink: #382915;
+    --kitchen-muted: #75664F;
+    --kitchen-line: #E6DDCF;
+    --kitchen-surface: #FBF8F3;
+    --kitchen-accent: #F5AC1F;
+    min-height: 100vh;
+    background: #FFFFFF;
+    color: var(--kitchen-ink);
+    font-family: 'Inter', Arial, sans-serif;
+}
+
+.kitchen-header {
+    min-height: 72px;
+    padding: 20px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    background: var(--kitchen-ink);
+    color: #FFFFFF;
+}
+
+.kitchen-header h1 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.kitchen-open {
+    color: var(--kitchen-accent);
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* Queue columns and order cards. */
+
+.kitchen-lane {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    min-width: 0;
+    height: 100%;
+    padding: 16px;
+    border: 1px solid var(--kitchen-line);
+    border-radius: 14px;
+    background: var(--kitchen-surface);
+}
+
+.kitchen-lane-heading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-left: 4px;
+}
+
+.kitchen-lane-heading h2 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 24px;
+}
+
+.kitchen-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 28px;
+    height: 26px;
+    padding: 0 10px;
+    border-radius: 13px;
+    background: var(--kitchen-accent);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.kitchen-order {
+    padding: 0;
+    border: 1px solid var(--kitchen-line);
+    border-radius: 12px;
+    background: #FFFFFF;
+}
+
+.kitchen-order-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.kitchen-order-heading h3 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 26px;
+}
+
+.kitchen-time {
+    display: inline-flex;
+    align-items: center;
+    height: auto;
+    padding: 0 12px;
+    border-radius: 14px;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+    gap: 6px;
+    min-height: 28px;
+    padding-top: 4px;
+    padding-bottom: 4px;
+}
+
+.kitchen-time-ok {
+    background: #E4F1E4;
+    color: #1E6A2D;
+}
+
+.kitchen-time-waiting {
+    background: #FDE9B8;
+    color: #6B4600;
+}
+
+.kitchen-time-ready {
+    background: #EDE4D6;
+    color: var(--kitchen-ink);
+}
+
+.kitchen-customer {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 22px;
+    overflow-wrap: anywhere;
+}
+
+.kitchen-items {
+    margin: 0;
+    color: var(--kitchen-muted);
+    font-size: 16px;
+    line-height: 22px;
+    overflow-wrap: anywhere;
+}
+
+.kitchen-page .brand-btn-primary:hover {
+    background: #E7A018;
+    color: var(--kitchen-ink);
+}
+
+.kitchen-order-summary {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto 12px;
+    align-items: center;
+    gap: 8px;
+    min-height: 56px;
+    padding: 12px 14px;
+    list-style: none;
+    cursor: pointer;
+    border-radius: 12px;
+    font-size: 16px;
+}
+
+.kitchen-order-summary::-webkit-details-marker {
+    display: none;
+}
+
+.kitchen-order-summary:hover {
+    background: var(--kitchen-surface);
+}
+
+.kitchen-order-summary:focus-visible {
+    outline: 3px solid #976312;
+    outline-offset: 2px;
+}
+
+.kitchen-summary-id {
+    font-weight: 700;
+}
+
+.kitchen-summary-customer {
+    min-width: 0;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.kitchen-summary-items {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--kitchen-muted);
+    font-size: 15px;
+}
+
+.kitchen-order-summary .kitchen-time {
+    justify-self: end;
+}
+
+.kitchen-expand {
+    text-align: center;
+    font-size: 18px;
+}
+
+.kitchen-order[open] > summary .kitchen-expand {
+    transform: rotate(180deg);
+}
+
+.kitchen-order[open] > summary {
+    border-bottom: 1px solid var(--kitchen-line);
+    border-radius: 12px 12px 0 0;
+    background: var(--kitchen-surface);
+}
+
+.kitchen-order-detail {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 16px;
+}
+
+.kitchen-time-late {
+    background: #FBE4E1;
+    color: #A32017;
+}
+
+.kitchen-queue-page {
+    background: var(--kitchen-surface);
+}
+
+.kitchen-empty {
+    padding: 28px 16px;
+    border: 1px dashed var(--kitchen-line);
+    border-radius: 12px;
+    text-align: center;
+    color: var(--kitchen-muted);
+}
+
+.kitchen-empty h3 {
+    margin: 0 0 8px;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--kitchen-ink);
+}
+
+.kitchen-empty p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.kitchen-time-label {
+    padding-left: 6px;
+    border-left: 1px solid currentColor;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+/* Order actions and confirmation popup. */
+
+.kitchen-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    padding-top: 6px;
+}
+
+.kitchen-page .kitchen-button {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 44px;
+    padding: 10px 20px;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 20px;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.kitchen-ticket {
+    border: 1.5px solid var(--kitchen-ink);
+    background: #FFFFFF;
+    color: var(--kitchen-ink);
+}
+
+/* Print button on the kitchen ticket: yellow accent so it stands out from the Back button */
+.kitchen-page .kitchen-print-button {
+    border: 0;
+    background: var(--kitchen-accent);
+    color: var(--kitchen-ink);
+}
+
+.kitchen-page .kitchen-print-button:hover {
+    background: #E7A018;
+    color: var(--kitchen-ink);
+}
+
+.kitchen-page .kitchen-cancel {
+    min-height: 44px;
+    padding: 10px 16px;
+    border: 1px solid #E3B6B0;
+    background: #FFFFFF;
+    color: #A32017;
+    font-size: 16px;
+}
+
+.kitchen-ticket:hover {
+    background: var(--kitchen-surface);
+    color: var(--kitchen-ink);
+}
+
+.kitchen-cancel:hover {
+    background: #FBE4E1;
+}
+
+.kitchen-cancel-confirm > summary {
+    padding: 10px 16px;
+    border: 1px solid #B36B60;
+    border-radius: 8px;
+    cursor: pointer;
+    list-style: none;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #A32017;
+    background: #FFFFFF;
+    font-weight: 700;
+}
+
+.kitchen-cancel-confirm > summary::-webkit-details-marker {
+    display: none;
+}
+
+.kitchen-cancel-confirm[open] > .kitchen-cancel-popup {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: min(400px, calc(100vw - 32px));
+    padding: 24px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+    z-index: 1000;
+    box-sizing: border-box;
+    max-height: calc(100vh - 140px);
+    overflow-y: auto;
+    border: 1px solid var(--kitchen-line);
+}
+
+.kitchen-page :is(a, button):focus-visible {
+    outline: 3px solid #976312;
+    outline-offset: 3px;
+}
+
+.kitchen-status-form {
+    display: flex;
+    margin: 0;
+}
+
+.kitchen-cancel-popup > p {
+    margin: 0 0 20px;
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+.kitchen-cancel-confirm > summary:focus-visible {
+    outline: 3px solid #976312;
+    outline-offset: 3px;
+}
+
+.kitchen-cancel-confirm[open]::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 999;
+}
+
+/* Kitchen ticket and receipt. */
+
+.kitchen-ticket-back {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #FFFFFF;
+    text-decoration: none;
+}
+
+.kitchen-ticket-back:hover {
+    color: #FFFFFF;
+}
+
+.kitchen-ticket-content {
+    min-height: calc(100vh - 72px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    padding: 40px 16px;
+    background: var(--kitchen-surface);
+}
+
+.kitchen-receipt {
+    width: 320px;
+    max-width: 100%;
+    padding: 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    border: 1px dashed #8A7C68;
+    border-radius: 4px;
+    background: #FFFEF8;
+    font-family: 'Courier Prime', 'Courier New', monospace;
+    color: var(--kitchen-ink);
+    font-size: 15px;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+}
+
+.kitchen-receipt-heading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    text-align: center;
+    font-weight: 700;
+}
+
+.kitchen-receipt-heading h2 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.kitchen-receipt-heading p {
+    margin: 0;
+    font-size: 16px;
+}
+
+.kitchen-receipt-rule {
+    display: block;
+    flex-shrink: 0;
+}
+
+.kitchen-receipt-info {
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr);
+    column-gap: 8px;
+    row-gap: 4px;
+    margin: 0;
+    font-size: 13px;
+}
+
+.kitchen-receipt-info dt {
+    font-weight: 400;
+}
+
+.kitchen-receipt-info dd {
+    margin: 0;
+}
+
+.kitchen-receipt-items, .kitchen-receipt-item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.kitchen-receipt-item p {
+    margin: 0;
+}
+
+.kitchen-receipt-item-name {
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.kitchen-receipt-modifier {
+    padding-left: 24px;
+    font-size: 16px;
+}
+
+.kitchen-receipt-note {
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.kitchen-receipt-footer {
+    text-align: center;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.kitchen-ticket-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.kitchen-ticket-actions .kitchen-button {
+    width: 112px;
+    min-height: 54px;
+    padding: 14px 24px;
+    font-size: 16px;
+    border-radius: 10px;
+}
+
+/* Responsive layouts and printing. */
+
+@media (max-width: 700px) {
+    .kitchen-header {
+        padding: 20px 16px;
+    }
+}
+
+@media (max-width: 600px) {
+    .kitchen-order-summary {
+        grid-template-columns: auto minmax(0, 1fr) auto 12px;
+        gap: 6px;
+        padding: 10px;
+        font-size: 15px;
+    }
+
+    .kitchen-summary-items {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .kitchen-time {
+        padding: 0 8px;
+        font-size: 13px;
+    }
+
+    .kitchen-lane {
+        padding: 12px 8px;
+        gap: 8px;
+    }
+}
+
+@media print {
+    @page {
+        margin: 10mm;
+    }
+
+    .kitchen-ticket-page .kitchen-header, .kitchen-ticket-actions {
+        display: none;
+    }
+
+    .kitchen-ticket-page, .kitchen-ticket-content {
+        min-height: 0;
+        background: #FFFFFF;
+    }
+
+    .kitchen-ticket-content {
+        display: block;
+        padding: 0;
+    }
+
+    .kitchen-receipt {
+        margin: 0 auto;
+        color: #000000;
+        background: #FFFFFF;
+        break-inside: avoid;
+    }
+}
+
+@media (max-width: 360px) {
+    .kitchen-receipt {
+        padding: 20px;
+    }
+
+    .kitchen-receipt-rule {
+        max-width: 100%;
+    }
+}
+
+@media (max-width: 1199px) {
+    .kitchen-order-summary {
+        grid-template-columns: auto minmax(0, 1fr) 16px;
+        align-items: start;
+        row-gap: 8px;
+    }
+
+    .kitchen-order-summary .kitchen-time {
+        grid-column: 1 / 3;
+        grid-row: 2;
+        justify-self: start;
+    }
+
+    .kitchen-expand {
+        grid-column: 3;
+        grid-row: 1;
+    }
+
+    .kitchen-actions .kitchen-button {
+        flex: 1 1 110px;
+        padding: 10px 12px;
+        min-width: 0;
+        white-space: normal;
+        text-align: center;
+    }
+}
+
+@media (max-width: 400px) {
+    .kitchen-order-detail {
+        padding: 12px;
+    }
+
+    .kitchen-order-summary {
+        column-gap: 8px;
+    }
+
+    .kitchen-actions {
+        gap: 8px;
+    }
+}
+
+@media (max-width: 1199px) {
+    .kitchen-actions .kitchen-status-form {
+        flex: 1 1 110px;
+        min-width: 0;
+    }
+
+    .kitchen-status-form .kitchen-button {
+        width: 100%;
+    }
+}
+
+/* Equal columns keep Close and Remove aligned in the confirmation box. */
+.kitchen-remove-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 24px;
+}
+
+.kitchen-remove-actions > .kitchen-status-form {
+    min-width: 0;
+}
+
+.kitchen-page .kitchen-remove-actions .kitchen-button {
+    width: 100%;
+    min-height: 48px;
+    padding: 12px 16px;
+    box-sizing: border-box;
+}
+
+.kitchen-page .kitchen-cancel-popup .kitchen-cancel {
+    color: #FFFFFF;
+    background: #A32017;
+    border-color: #A32017;
+}
+
+.kitchen-page .kitchen-cancel-popup .kitchen-cancel:hover {
+    background: #801A12;
+}
+
+.kitchen-page .kitchen-close-popup {
+    color: var(--kitchen-ink);
+    background: #E8E8E8;
+    border: 1px solid #C8C8C8;
+}
+
+.kitchen-page .kitchen-close-popup:hover {
+    color: var(--kitchen-ink);
+    background: #D8D8D8;
+}
+
+/* Space queue actions evenly and separate removal from status changes. */
+.kitchen-actions {
+    column-gap: 12px;
+    row-gap: 18px;
+    padding-top: 16px;
+}
+
+.kitchen-actions > .kitchen-status-form,
+.kitchen-actions > .kitchen-ticket {
+    flex: 1 1 110px;
+    min-width: 0;
+}
+
+.kitchen-actions > .kitchen-status-form > .kitchen-button {
+    width: 100%;
+}
+
+/* A status form with a Move back button takes the whole row so both buttons fit side by side. */
+.kitchen-actions > .kitchen-status-form:has(> .kitchen-ticket) {
+    flex-basis: 100%;
+    column-gap: 12px;
+}
+
+.kitchen-actions > .kitchen-cancel-confirm {
+    flex: 0 0 100%;
+    min-width: 0;
+}
+
+/* With Move back on the first row, Ticket and Remove order share the second row. */
+.kitchen-actions:has(.kitchen-status-form > .kitchen-ticket) > .kitchen-cancel-confirm {
+    flex: 1 1 110px;
+}
+
+.kitchen-actions:has(.kitchen-status-form > .kitchen-ticket) > .kitchen-cancel-confirm > summary {
+    width: 100%;
+    justify-content: center;
+}
+
+.kitchen-cancel-confirm > summary {
+    width: fit-content;
+    max-width: 100%;
+    min-height: 44px;
+    box-sizing: border-box;
+    border-radius: 10px;
+    font-size: 16px;
+    line-height: 20px;
+}
+
+/* Busy mode button next to the Kitchen Queue title (same look as Sync with Square). */
+
+.kitchen-busy-button {
+    background-color: #F5AC1F;
+    color: #382915;
+    border-radius: 10px;
+    font-weight: bold;
+    padding: 10px 24px;
+}
+
+.kitchen-busy-button:hover {
+    background-color: #E09A10;
+    color: #382915;
+}

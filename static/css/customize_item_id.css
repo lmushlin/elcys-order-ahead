@@ -1,0 +1,129 @@
+/* Customize Item */
+
+/* Header */
+.custom-header {
+    background-color: #382915;
+    padding: 20px 0;
+}
+
+.back-link {
+    color: #FFFFFF;
+    font-size: 30px;
+    line-height: 1;
+    text-decoration: none;
+}
+
+.back-link:hover {
+    color: #F5AC1F;
+}
+
+/* Drink photo in the header, same photo as on the order page */
+.custom-header-photo {
+    width: 56px;
+    height: 56px;
+    object-fit: cover;
+    border-radius: 10px;
+}
+
+.custom-title {
+    color: #FFFFFF;
+    font-size: 22px;
+    font-weight: bold;
+    margin: 0;
+}
+
+.custom-header-price {
+    color: #F5AC1F;
+    font-weight: 600;
+}
+
+/* Sections and labels */
+.custom-section {
+    margin-bottom: 20px;
+}
+
+.custom-label {
+    color: #382915;
+    font-size: 17px;
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+
+.custom-hint {
+    color: #75664F;
+    font-size: 14px;
+    font-weight: normal;
+}
+
+/* Leave enough scroll space below the quantity field for the fixed action bar. */
+main.customize-content {
+    padding-top: 16px;
+    padding-bottom: 140px;
+}
+
+/* Option buttons (size and milk) */
+.option-row {
+    display: flex;
+    gap: 10px;
+}
+
+.option-btn {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    min-width: 0;
+    text-align: center;
+    background-color: #FFFFFF;
+    color: #382915;
+    border: 1px solid #CFC3B0;
+    border-radius: 10px;
+    padding: 10px 4px;
+}
+
+/* Keep the paused badge readable inside a disabled option. */
+.btn-check:disabled + .option-btn {
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    color: #8F7E65;
+    opacity: 1;
+}
+
+.option-btn:hover {
+    background-color: #FFFFFF;
+    color: #382915;
+    border-color: #382915;
+}
+
+.btn-check:checked + .option-btn {
+    background-color: #F5AC1F;
+    color: #382915;
+    border-color: #F5AC1F;
+    font-weight: bold;
+}
+
+/* Dropdown and quantity inputs */
+.custom-input {
+    border: 1px solid #CFC3B0;
+    border-radius: 10px;
+    padding: 12px;
+}
+
+.custom-input:focus {
+    border-color: #F5AC1F;
+    box-shadow: 0 0 0 3px rgba(245, 172, 31, 0.25);
+}
+
+/* Quantity */
+.quantity-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid #E6DDCF;
+    padding-top: 20px;
+}
+
+.quantity-input {
+    width: 80px;
+}

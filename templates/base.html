@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    {# Each page sets its own tab title #}
+    <title>{% block title %}{% endblock %}</title>
+
+    <!-- Favicon / Browser Tab Logo -->
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/favicon.png') }}">
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+    <!-- Shared site styles -->
+    <link rel="stylesheet" href="/static/css/style.css">
+
+    {# Each page adds its own stylesheet here #}
+    {% block extra_css %}{% endblock %}
+    
+  </head>
+
+  <body class="brand-background">
+    {# Each page's own content goes here #}
+    {% block content %}
+    {% endblock %}
+
+    {# Pages without a shared navigation bar can still display their flashed messages. #}
+    {% include 'partials/flash_alerts.html' %}
+
+    {# Shared footer: pages can override this block to hide it #}
+    {% block footer %}
+    {% include 'partials/footer.html' %}
+    {% endblock %}
+
+    <!-- Flash alerts can be closed immediately and fade away after five seconds. -->
+    <script>
+      document.querySelectorAll('.flash-alert').forEach((alert) => {
+        const dismiss = () => {
+          alert.classList.add('flash-alert-hidden');
+          window.setTimeout(() => alert.remove(), 250);
+        };
+
+        alert.querySelector('.flash-alert-close').addEventListener('click', dismiss);
+        window.setTimeout(dismiss, 5000);
+      });
+    </script>
+  </body>
+</html>

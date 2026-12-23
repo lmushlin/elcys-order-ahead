@@ -1,0 +1,176 @@
+{% extends 'base.html' %}
+
+{% block title %}Elcy's Customer Homepage{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/homepage.css') }}">
+{% endblock %}
+
+{% block content %}
+<!-- Navigation bar (shared customer nav) -->
+{% include 'partials/customer_nav.html' %}
+
+<!-- Top Banner of website - "Local. Different. Better."  -->
+<div class="hero-banner text-white text-center py-5">
+  <div class="container py-4">
+    <h1 class="display-4 fw-bold">Local. Different. Better.</h1>
+    <p class="lead">Fresh coffee and food right at the Glenside station.</p>
+    <a href="/order" class="btn btn-warning btn-lg text-dark fw-bold mt-2">View Online Menu & Order Ahead</a>
+  </div>
+</div>
+
+<!-- Award Banner -->
+<div class="bg-warning text-dark text-center py-3">
+  <div class="container">
+      <p class="fw-bold fs-5 m-0">🏆 Voted #1 Coffee Shop in Glenside for 2025!</p>  </div>
+</div>
+
+<!-- About Section: owners, history and motto beside a photo of the cafe (stacks on phones) -->
+<section class="bg-white py-5" id="about">
+  <div class="container">
+    <div class="row align-items-center g-4">
+
+      <div class="col-lg-6 text-center text-lg-start">
+        <h2 class="section-title">Welcome to Elcy's Cafe!</h2>
+        <p class="home-motto">"Creating community one cup of coffee at a time."</p>
+        <p class="section-subtitle mb-3">Owners Amy and Dan have been serving Glenside for 26 years, right next to the Glenside train station.</p>
+        <p class="section-subtitle">We serve locally roasted coffee, daily baked goods, and quick breakfast items for your daily commute.</p>
+      </div>
+
+      <div class="col-lg-6">
+        <img src="{{ url_for('static', filename='images/elcys-storefront.webp') }}"
+             alt="The outside of Elcy's Cafe in the historic stone Glenside train station building, with outdoor seating and the words Local. Different. Better."
+             class="home-photo" width="1300" height="570" loading="lazy">
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- Coffee Section -->
+<section class="coffee-section py-5" id="coffees">
+  <div class="container">
+    <h2 class="section-title text-center mb-4">Our Locally Roasted Coffees</h2>
+
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4 justify-content-center">
+
+      <!-- Devil's Pool -->
+      <div class="col">
+        <div class="coffee-card h-100">
+          <h3 class="coffee-name">Devil's Pool</h3>
+          <p class="coffee-notes">Deep. Dark. Delicious. Our darkest roast.</p>
+          <p class="coffee-description">A year in the making and so worth the effort. Fresh. Full. Rich. No bitterness. Just smooth. Ahhh!</p>
+        </div>
+      </div>
+
+      <!-- Forbidden Drive -->
+      <div class="col">
+        <div class="coffee-card h-100">
+          <h3 class="coffee-name">Forbidden Drive</h3>
+          <p class="coffee-notes">Dark chocolate. Nutty. Medium body.</p>
+          <p class="coffee-description">Refreshes your soul like a summer morning's walk along the Wissahickon with your best friend.</p>
+          <details class="coffee-more">
+            <summary>Read more</summary>
+            <p class="coffee-description">Created for those with a passion for the beautiful untamed sections of Fairmount Park, the largest wholly enclosed city park in the US.</p>
+          </details>
+          <span class="coffee-badge">Fair Trade &amp; Organic</span>
+        </div>
+      </div>
+
+      <!-- Kitchen's Lane -->
+      <div class="col">
+        <div class="coffee-card h-100">
+          <h3 class="coffee-name">Kitchen's Lane</h3>
+          <p class="coffee-notes">Spice. Floral. Subtle chocolate.</p>
+          <p class="coffee-description">The aroma of Kitchens Lane is as evocative as its namesake section of Valley Green.</p>
+          <details class="coffee-more">
+            <summary>Read more</summary>
+            <p class="coffee-description">A warm, toasty flavor dominates the middle, capped nicely by a slight citrus note. The delicate acidity opens the flavor through the palate and creates a strong finish.</p>
+          </details>
+          <span class="coffee-badge">Fair Trade &amp; Organic</span>
+        </div>
+      </div>
+
+      <!-- WissaHickon -->
+      <div class="col">
+        <div class="coffee-card h-100">
+          <h3 class="coffee-name">WissaHickon</h3>
+          <p class="coffee-notes">Sweet. Lots of stone fruit. A satisfying finish.</p>
+          <p class="coffee-description">The sweetness of African coffees runs throughout this delicious blend, enlivening your morning. A great cup to wake up to.</p>
+          <details class="coffee-more">
+            <summary>Read more</summary>
+            <p class="coffee-description">Where Central American beans lean toward floral and Sumatran toward full-bodied earthiness, Wissahickon highlights the brightness and sweetness of African beans tempered with a slight and very satisfying bite at the finish. The sweet water of Catfish Creek (Wissahickon) runs throughout Valley Green, providing life to the valley.</p>
+          </details>
+          <span class="coffee-badge">Fair Trade &amp; Organic</span>
+        </div>
+      </div>
+
+      <!-- Schuylkill Espresso -->
+      <div class="col">
+        <div class="coffee-card h-100">
+          <h3 class="coffee-name">Schuylkill Espresso</h3>
+          <p class="coffee-notes">Sweet top end. Smooth acidity. Full body.</p>
+          <p class="coffee-description">Truly one of the best espressos we've ever had the pleasure to drink, and we've tried a lot.</p>
+          <details class="coffee-more">
+            <summary>Read more</summary>
+            <p class="coffee-description">With its rich, round flavor, sweet top end, smooth acidity, and full body, this coffee disproves the myth that espressos are supposed to taste burnt and thin. This blend took over two years of trial and error before we created the perfect espresso.</p>
+          </details>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- Reviews Section -->
+<section class="bg-white py-5" id="reviews">
+  <div class="container text-center">
+    <h2 class="section-title">Reviews</h2>
+    <p class="review-stars">★★★★★</p>
+    <blockquote class="review-quote">
+      "Great atmosphere, great music, great coffee, friendly staff. Kinda makes me feel like I walked into an episode of Friends!"
+    </blockquote>
+    <p class="review-author">— Jill Sokolowski, Customer</p>
+
+    <ul class="list-unstyled d-flex flex-wrap justify-content-center gap-3 mt-4 mb-0">
+      <li class="rating-chip"><strong>Facebook</strong> 4.8/5</li>
+      <li class="rating-chip"><strong>Google</strong> 4.4/5</li>
+      <li class="rating-chip"><strong>Foursquare</strong> 8.2/10</li>
+      <li class="rating-chip"><strong>Yelp</strong> 4/5</li>
+      <li class="rating-chip"><strong>Zomato</strong> 3.6/5</li>
+    </ul>
+  </div>
+</section>
+
+<!-- Location & Hours Section -->
+<div class="bg-light py-5" id="location">
+  <div class="container">
+    <div class="row align-items-center">
+
+      <!-- Info Column -->
+      <div class="col-md-5 mb-3">
+        <h3>Visit Us</h3>
+        <p><strong>Address:</strong> 1 West Glenside Ave, Glenside, PA 19038</p>
+        <p><strong>Phone:</strong> (215) 884-5600</p>
+        <p class="mb-1"><strong>Hours:</strong></p>
+        {% for days, hours in business_hours %}
+        <p class="mb-1">{{ days }}: {{ hours }}</p>
+        {% endfor %}
+      </div>
+
+      <!-- Map Column -->
+      <div class="col-md-7">
+        <iframe
+          class="map-frame"
+          title="Map showing Elcy's Cafe location"
+          src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3052.793399672618!2d-75.1557996!3d40.1009187!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x89c6b9bb7c5d4fb1%3A0x6bd703b44b9b9423!2sElcy&#39;s%20Cafe!5e0!3m2!1sen!2sus!4v1700000000000"
+          allowfullscreen=""
+          loading="lazy">
+        </iframe>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+{% endblock %}

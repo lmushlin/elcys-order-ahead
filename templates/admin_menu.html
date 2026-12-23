@@ -1,0 +1,209 @@
+{% extends "base.html" %}
+{# GET filters through the URL; each availability switch POSTs one item, then returns with the same filters. #}
+{% block title %}Menu Management | Elcy's Cafe{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin_menu.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin_ai_chat.css') }}">
+{% endblock %}
+
+{% block content %}
+
+{# Menu rows, filters and categories are read from the database in app.py. #}
+
+{% include 'partials/admin_nav.html' %}
+
+<main class="staff-page py-4">
+
+    <!-- Page title on the left and the Sync with Square button on the right (the button moves under the title on phones) -->
+    <div class="row">
+        <div class="col-md-12 d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+            <h1 class="staff-title">Menu Management</h1>
+            {# POST to admin_menu_sync to import Square catalog changes; each availability switch saves on its own. #}
+            <form action="{{ url_for('admin_menu_sync') }}" method="post">
+                <button type="submit" class="btn admin-btn-primary"><i class="bi bi-arrow-repeat" aria-hidden="true"></i> Sync with Square</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Items / Item Options tabs: each one reloads this page showing that list and its filters -->
+    <ul class="nav nav-pills gap-2 mb-4">
+        <li class="nav-item">
+            <a class="nav-link text-dark border {% if view == 'items' %}menu-tab-active{% endif %}"
+               href="{{ url_for('admin_menu', view='items') }}">Items</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link text-dark border {% if view == 'options' %}menu-tab-active{% endif %}"
+               href="{{ url_for('admin_menu', view='options') }}">Item Options</a>
+        </li>
+    </ul>
+
+    <!-- Search and category filter -->
+    <form action="/admin/menu" method="get" class="row g-3 mb-4">
+        <input type="hidden" name="view" value="{{ view }}">
+        <div class="col-md-4">
+            <input type="text" name="search" class="form-control staff-input" placeholder="{% if view == 'options' %}Search options{% else %}Search items{% endif %}"
+                   aria-label="{% if view == 'options' %}Search options{% else %}Search items{% endif %}" value="{{ search }}" maxlength="80">
+        </div>
+        <div class="col-md-3">
+            <select name="category" class="form-select staff-input" aria-label="Filter by category" onchange="this.form.submit()">
+                <option value="all" {% if category =='all' %}selected{% endif %}>All categories</option>
+                {% for group in categories %}
+                <option value="{{ group.category_id }}" {% if category == group.category_id|string %}selected{% endif %}>{{ group.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3">
+            {# Sort dropdown: reloads the page sorted A-Z, Z-A, or with paused items first #}
+            <select name="sort" class="form-select staff-input" aria-label="Sort menu items" onchange="this.form.submit()">
+                <option value="name_asc" {% if sort == 'name_asc' %}selected{% endif %}>Name A-Z</option>
+                <option value="name_desc" {% if sort == 'name_desc' %}selected{% endif %}>Name Z-A</option>
+                <option value="status" {% if sort == 'status' %}selected{% endif %}>Status (paused first)</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn admin-btn-secondary w-100">Filter</button>
+        </div>
+    </form>
+
+    {% if view == 'items' %}
+    <!-- Menu item table: each availability switch saves its item as soon as it is clicked -->
+    <div class="staff-card">
+        <table class="table staff-table admin-menu-table mb-0">
+            <colgroup><col class="admin-menu-item-column"><col><col class="admin-menu-detail-column" span="2"><col class="admin-menu-availability-column"></colgroup>
+            <thead>
+                <tr>
+                    <th>Item</th>
+                    <th>Category</th>
+                    <th>Price</th>
+                    <th>Prep</th>
+                    <th>Available online</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in menu_items %}
+
+                <tr>
+                    <td class="{% if item.available %}fw-bold{% endif %}">{{ item.name }}</td>                    <td>{{ item.category }}</td>
+                    <td>${{ item.price }}</td>
+                    <td>{{ item.prep }} min</td>
+                    <td>
+                        {# One small form per item: changing the switch submits it right away and keeps the filters #}
+                        <form action="{{ url_for('admin_menu_update') }}" method="post" class="form-check form-switch">
+                            <input type="hidden" name="search" value="{{ search }}">
+                            <input type="hidden" name="category" value="{{ category }}">
+                            <input type="hidden" name="sort" value="{{ sort }}">
+                            <input type="hidden" name="item_id" value="{{ item.id }}">
+                            <input class="form-check-input availability-toggle" type="checkbox" role="switch"
+                                   name="available" value="1" id="available-{{ item.id }}"
+                                   {% if item.available %}checked{% endif %} onchange="this.form.submit()">
+                            <label class="form-check-label" for="available-{{ item.id }}">
+                                <span class="visually-hidden">{{ item.name }}</span>
+                                {% if item.available %}On{% else %}Off{% endif %}
+                            </label>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5">No items match these filters.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+
+    <!-- Item options grouped by type (Milk, Flavor...); each switch saves as soon as it is clicked -->
+    <div class="staff-card">
+        <table class="table staff-table admin-menu-table mb-0" aria-hidden="true">
+                <colgroup><col class="admin-menu-item-column"><col><col class="admin-menu-availability-column"></colgroup>
+                <thead>
+                    <tr>
+                        <th>Option</th>
+                        <th>Category</th>
+                        <th>Available online</th>
+                    </tr>
+                </thead>
+            </table>
+            {# groupby always lists groups A-Z, so flip the group order when Z-A is picked #}
+            {% set option_groups = modifier_options|groupby('group_name', default='Other') %}
+            {% if sort == 'name_desc' %}{% set option_groups = option_groups|reverse|list %}{% endif %}
+            {% for group, options in option_groups %}
+            {# Count how many options in this group are switched on #}
+            {% set on_count = options|selectattr('is_available')|list|length %}
+            {# Hidden form for this group's on/off switch; the switch in the heading below submits it (forms can't go inside <summary>) #}
+            <form id="group-form-{{ loop.index }}" action="{{ url_for('admin_modifier_group_update') }}" method="post">
+                <input type="hidden" name="search" value="{{ search }}">
+                <input type="hidden" name="category" value="{{ category }}">
+                <input type="hidden" name="sort" value="{{ sort }}">
+                <input type="hidden" name="group_name" value="{{ group }}">
+            </form>
+            <details class="{% if not loop.last %}border-bottom{% endif %}">
+                {# Heading stays visible open or closed: group name | categories | whole-group switch | arrow #}
+                <summary class="staff-option-summary fw-bold px-4 py-3">
+                    <span class="option-group-name">{{ group }}</span>
+                    <span class="option-group-categories fw-normal text-muted">{{ group_categories.get(group, 'Not used on any item') }}</span>
+                    <span class="option-group-toggle">
+                        <span class="form-check form-switch mb-0">
+                            <input class="form-check-input availability-toggle" type="checkbox" role="switch"
+                                   form="group-form-{{ loop.index }}" name="available" value="1" id="group-{{ loop.index }}"
+                                   {% if on_count == options|length %}checked{% endif %} onchange="this.form.submit()">
+                            <label class="form-check-label fw-normal" for="group-{{ loop.index }}">
+                                <span class="visually-hidden">All {{ group }}:</span>
+                                {% if on_count == options|length %}All on{% elif on_count == 0 %}All off{% else %}{{ on_count }} of {{ options|length }} on{% endif %}
+                            </label>
+                        </span>
+                        <span class="staff-option-chevron" aria-hidden="true">⌄</span>
+                    </span>
+                </summary>
+                <table class="table staff-table admin-menu-table mb-0" aria-label="{{ group }} availability">
+                    <colgroup><col class="admin-menu-item-column"><col><col class="admin-menu-availability-column"></colgroup>
+                    <thead class="visually-hidden">
+                        <tr>
+                            <th scope="col">Option</th>
+                            <th scope="col">Category</th>
+                            <th scope="col">Available online</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+
+                        {# One row per option: name, the categories that use it, and its on/off switch #}
+                        {% for modifier in options %}
+                        <tr>
+                            <td class="{% if modifier.is_available %}fw-bold{% endif %}">{{ modifier.name }}</td>
+                            <td class="text-muted">{{ option_categories.get(modifier.modifier_id, 'Not used on any item') }}</td>
+                            <td>
+                                <form action="{{ url_for('admin_modifier_update') }}" method="post" class="form-check form-switch">
+                                    <input type="hidden" name="search" value="{{ search }}">
+                                    <input type="hidden" name="category" value="{{ category }}">
+                                    <input type="hidden" name="sort" value="{{ sort }}">
+                                    <input type="hidden" name="modifier_id" value="{{ modifier.modifier_id }}">
+                                    <input class="form-check-input availability-toggle" type="checkbox" role="switch"
+                                           name="available" value="1" id="modifier-{{ modifier.modifier_id }}"
+                                           {% if modifier.is_available %}checked{% endif %} onchange="this.form.submit()">
+                                    <label class="form-check-label" for="modifier-{{ modifier.modifier_id }}">
+                                        <span class="visually-hidden">{{ modifier.name }}</span>
+                                        {% if modifier.is_available %}On{% else %}Off{% endif %}
+                                    </label>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </details>
+            {% else %}
+            <p class="text-muted m-3">No options match these filters.</p>
+            {% endfor %}
+    </div>
+    {% endif %}
+
+    <p class="admin-footnote">New items from Square arrive switched off. Turn them on to sell online.</p>
+
+</main>
+
+{% include 'partials/admin_ai_chat.html' %}
+
+{% endblock %}
+
+{# No footer on this page #}
+{% block footer %}{% endblock %}

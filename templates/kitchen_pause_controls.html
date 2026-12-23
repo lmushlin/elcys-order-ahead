@@ -1,0 +1,259 @@
+{% extends "base.html" %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/kitchen_pause_control.css') }}">
+    {# Admins only: Elcy AI chat styles #}
+    {% if staff_user and staff_user.role == 'ADMIN' %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin_ai_chat.css') }}">
+    {% endif %}
+    {# Reload every minute while paused so the countdown and status stay current #}
+    {% if store_paused %}<meta http-equiv="refresh" content="60">{% endif %}
+{% endblock %}
+
+{% block title %}Pause Controls{% endblock %}
+
+{% block content %}
+
+<!-- Show staff navigation for kitchen pages. -->
+{% include 'partials/kitchen_nav.html' %}
+
+<div class="pause-page">
+
+    <div class="pause-content">
+      <div class="row">
+        <div class="col-12 d-flex flex-column gap-3">
+
+        <!-- Explain the purpose of the pause controls. -->
+        <div>
+            <h1 class="staff-title">Pause Controls</h1>
+            <p class="text-muted">Pause menu items or all online orders when the kitchen is busy.</p>
+        </div>
+
+        <!-- Pause All Orders -->
+        <div class="pause-all-card staff-card d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+
+            {# Show whether online ordering is open, paused, or closed #}
+            <div class="pause-all-text d-flex flex-wrap align-items-center gap-2">
+                <h2 class="mb-0">Online ordering</h2>
+                {% if store_paused %}
+                {% if store_status.resume_at %}
+                {# Count the minutes left until the store resumes #}
+                {% set minutes_left = ((store_status.resume_at - now).total_seconds() / 60)|round(0, 'ceil')|int %}
+                <span class="state-badge paused"><i class="bi bi-circle-fill small me-1" aria-hidden="true"></i>Paused until {{ store_status.resume_at.strftime('%I:%M %p').lstrip('0') }} · {% if minutes_left >= 60 %}{{ minutes_left // 60 }} hr {{ minutes_left % 60 }} min{% else %}{{ minutes_left }} min{% endif %} left</span>
+                {% else %}
+                <span class="state-badge paused"><i class="bi bi-circle-fill small me-1" aria-hidden="true"></i>Paused</span>
+                {% endif %}
+                {% elif schedule_open %}
+                <span class="state-badge available"><i class="bi bi-circle-fill small me-1" aria-hidden="true"></i>Open</span>
+                {% else %}
+                <span class="state-badge off"><i class="bi bi-circle-fill small me-1" aria-hidden="true"></i>Closed</span>
+                {% endif %}
+            </div>
+
+            <!-- Show resume at any time for an active staff pause; only offer new pauses during cafe hours. -->
+            {% if store_paused or schedule_open %}
+            <form action="{{ url_for('update_pause_status') }}" method="post">
+                <input type="hidden" name="search" value="{{ search }}">
+                <input type="hidden" name="sort" value="{{ sort }}">
+                <div class="d-flex flex-column flex-md-row align-items-start align-items-md-stretch gap-2">
+                    {% if store_paused %}
+                    <button type="submit" class="resume-all-button" name="action" value="resume">
+                        <i class="bi bi-play-fill" aria-hidden="true"></i> Resume online orders
+                    </button>
+                    {% else %}
+                    <!-- Choose how long online ordering should stay paused. -->
+                    <label class="form-label fw-bold mb-0 align-self-md-center" for="pause-all-duration">Pause for</label>
+                    <select class="pause-select form-select staff-input" id="pause-all-duration" name="duration">
+                        <option value="15">15 minutes</option>
+                        <option value="30" selected>30 minutes</option>
+                        <option value="60">1 hour</option>
+                        <option value="rest_of_day">Rest of the day</option>
+                    </select>
+                    <button type="button" class="btn btn-danger fw-bold px-4 rounded-3" popovertarget="pause-all-confirm">
+                        <i class="bi bi-pause-fill" aria-hidden="true"></i> Pause all online orders
+                    </button>
+                    {# Confirm before pausing every online order (same popup as Manage Staff) #}
+                    <div id="pause-all-confirm" class="staff-modal" popover>
+                        <h2 class="staff-title mb-4">Pause all online orders?</h2>
+                        <p class="text-muted">Customers can't order ahead until you resume or the pause ends.</p>
+                        <div class="d-flex justify-content-end gap-2">
+                            <button type="button" class="btn admin-btn-secondary" popovertarget="pause-all-confirm" popovertargetaction="hide">Keep open</button>
+                            <button type="submit" class="btn btn-danger" name="action" value="pause">Yes, pause</button>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </form>
+            {% endif %}
+        </div>
+
+        <!-- Items / Item Options tabs: each one reloads this page showing that list and its filters -->
+        <ul class="nav nav-pills gap-2">
+            <li class="nav-item">
+                <a class="nav-link text-dark border {% if view == 'items' %}menu-tab-active{% endif %}"
+                   href="{{ url_for('kitchen_pause_controls', view='items') }}">Items</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link text-dark border {% if view == 'options' %}menu-tab-active{% endif %}"
+                   href="{{ url_for('kitchen_pause_controls', view='options') }}">Item Options</a>
+            </li>
+        </ul>
+
+        <!-- Search and category filter -->
+        <form action="{{ url_for('kitchen_pause_controls') }}" method="get" class="row g-3">
+            <input type="hidden" name="view" value="{{ view }}">
+            <div class="col-md-4">
+                <input
+                    type="text"
+                    name="search"
+                    class="pause-search staff-input"
+                    placeholder="{% if view == 'options' %}Search options{% else %}Search items{% endif %}"
+                    aria-label="{% if view == 'options' %}Search options{% else %}Search menu items{% endif %}"
+                    value="{{ search }}"
+                    maxlength="80"
+                >
+            </div>
+            <div class="col-md-3">
+                <select name="category" class="form-select staff-input" aria-label="Filter by category" onchange="this.form.submit()">
+                    <option value="all" {% if category == 'all' %}selected{% endif %}>All categories</option>
+                    {% for group in categories %}
+                    <option value="{{ group.category_id }}" {% if category == group.category_id|string %}selected{% endif %}>{{ group.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                {# Sort dropdown: reloads the page sorted A-Z, Z-A, or with paused items first #}
+                <select name="sort" class="form-select staff-input" aria-label="Sort menu items" onchange="this.form.submit()">
+                    <option value="name_asc" {% if sort == 'name_asc' %}selected{% endif %}>Name A-Z</option>
+                    <option value="name_desc" {% if sort == 'name_desc' %}selected{% endif %}>Name Z-A</option>
+                    <option value="status" {% if sort == 'status' %}selected{% endif %}>Status (paused first)</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="pause-outline-button w-100">Filter</button>
+            </div>
+        </form>
+
+        {# Column headings shared by both tabs #}
+        {% macro pause_header(first_column) %}
+        <div class="pause-table-header">
+            <div>{{ first_column }}</div>
+            <div>Category</div>
+            <div>State</div>
+            <div>Action</div>
+        </div>
+        {% endmacro %}
+
+        {# One row (name, state, pause/resume form), used for both items and options #}
+        {% macro pause_row(item, options_section, category_text) %}
+        {% set id_field = 'modifier_id' if options_section else 'menu_item_id' %}
+        {% set action_suffix = 'modifier' if options_section else 'item' %}
+        {% set item_paused = item.paused_until and item.paused_until > now %}
+        <div class="pause-row">
+
+            <div class="pause-item-name {% if not item.is_available %}fw-normal{% endif %}">
+                {{ item.name }}
+            </div>
+
+            <!-- Which category this item (or option) belongs to -->
+            <div class="text-muted">{{ category_text }}</div>
+
+            <!-- Display whether this item is paused, unavailable, or available. -->
+            <div>
+                {% if item_paused %}
+                    {% if options_section or item.paused_until.hour >= 15 %}
+                <span class="state-badge paused"><i class="bi bi-circle-fill small me-1" aria-hidden="true"></i>Paused until {{ item.paused_until.strftime('%I:%M %p').lstrip('0') }}</span>
+                    {% endif %}
+                {% elif not item.is_available %}
+                <span class="state-badge off"><i class="bi bi-circle-fill small me-1" aria-hidden="true"></i>Unavailable</span>
+                {% else %}
+                <span class="state-badge available"><i class="bi bi-circle-fill small me-1" aria-hidden="true"></i>Available</span>
+                {% endif %}
+            </div>
+
+            <!-- Show the resume control or the pause duration form. -->
+            <div class="pause-action">
+                {% if item_paused %}
+                <form action="{{ url_for('update_pause_status') }}" method="post">
+                    <input type="hidden" name="search" value="{{ search }}">
+                    <input type="hidden" name="sort" value="{{ sort }}">
+                    <input type="hidden" name="category" value="{{ category }}">
+                    <input type="hidden" name="{{ id_field }}" value="{{ item[id_field] }}">
+                    <button type="submit" class="resume-button item-pause-button" name="action" value="resume_{{ action_suffix }}"><i class="bi bi-play-fill" aria-hidden="true"></i> Resume</button>
+                </form>
+                {% elif schedule_open %}
+                <form action="{{ url_for('update_pause_status') }}" method="post">
+                    <input type="hidden" name="search" value="{{ search }}">
+                    <input type="hidden" name="sort" value="{{ sort }}">
+                    <input type="hidden" name="category" value="{{ category }}">
+                    <input type="hidden" name="{{ id_field }}" value="{{ item[id_field] }}">
+                    <select class="item-pause-select form-select w-auto" name="duration"
+                            aria-label="Pause duration for {{ item.name }}">
+                        <option value="15">15 minutes</option>
+                        <option value="30" selected>30 minutes</option>
+                        <option value="60">1 hour</option>
+                        <option value="rest_of_day">Rest of the day</option>
+                    </select>
+                    <button type="submit" class="pause-outline-button item-pause-button" name="action" value="pause_{{ action_suffix }}"><i class="bi bi-pause-fill" aria-hidden="true"></i> Pause</button>
+                </form>
+                {% else %}
+                <span class="text-muted">Pause unavailable while ordering is closed.</span>
+                {% endif %}
+            </div>
+
+        </div>
+        {% endmacro %}
+
+        <div class="pause-table staff-card">
+        {% if view == 'options' %}
+            {# Item Options tab: one collapsible group per option type #}
+            {{ pause_header('Option') }}
+            {# groupby always lists groups A-Z, so flip the group order when Z-A is picked #}
+            {% set option_groups = modifier_options|groupby('group_name', default='Other') %}
+            {% if sort == 'name_desc' %}{% set option_groups = option_groups|reverse|list %}{% endif %}
+            {% for group, options in option_groups %}
+            <details class="{% if not loop.last %}border-bottom{% endif %}">
+                {# Count paused or switched-off options in this group to show in the State column #}
+                {% set off_count = options|rejectattr('is_available')|list|length %}
+                {% set paused_count = options|selectattr('paused_until')|selectattr('paused_until', 'gt', now)|list|length %}
+                {# Heading lines up with the columns: name | categories | group state | arrow #}
+                <summary class="staff-option-summary pause-group-summary px-4 py-3">
+                    <span class="pause-item-name">{{ group }}</span>
+                    <span class="fw-normal text-muted">{{ group_categories.get(group, 'Not used on any item') }}</span>
+                    <span class="fw-normal text-muted">
+                        {% if paused_count %}{{ paused_count }} paused{% elif off_count %}{{ off_count }} unavailable{% else %}All available{% endif %}
+                    </span>
+                    <span class="staff-option-chevron text-end" aria-hidden="true">⌄</span>
+                </summary>
+                <div>
+                    {% for option in options %}{{ pause_row(option, true, option_categories.get(option.modifier_id, 'Not used on any item')) }}{% endfor %}
+                </div>
+            </details>
+            {% else %}
+            <p class="search-empty-message">No options match these filters.</p>
+            {% endfor %}
+        {% else %}
+            {# Items tab #}
+            {{ pause_header('Item') }}
+            {% for item in menu_items %}
+            {{ pause_row(item, false, category_names.get(item.category_id, 'Uncategorized')) }}
+            {% else %}
+            <p class="search-empty-message">{% if search %}No menu items match "{{ search }}".{% else %}No active menu items found.{% endif %}</p>
+            {% endfor %}
+        {% endif %}
+        </div>
+
+        </div>
+      </div>
+    </div>
+</div>
+
+{# Admins only: Elcy AI chat #}
+{% if staff_user and staff_user.role == 'ADMIN' %}
+{% include 'partials/admin_ai_chat.html' %}
+{% endif %}
+
+{% endblock %}
+
+{# No footer on this page #}
+{% block footer %}{% endblock %}

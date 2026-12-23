@@ -1,0 +1,48 @@
+<!-- Ask Elcy AI launcher (opens the AI chat panel from SOW Screen 11) -->
+<button type="button" class="ai-launcher" popovertarget="ai-chat">
+    <span class="ai-icon">AI</span>
+    Ask Elcy AI
+</button>
+
+<!-- AI chat panel, hidden until the launcher is clicked (it covers the launcher while open) -->
+<div id="ai-chat" class="ai-chat" popover>
+
+    <!-- Panel title, clear button and close button -->
+    <div class="ai-chat-header">
+        <span class="ai-icon">AI</span>
+        <div class="ai-chat-title">
+            <h2>Elcy AI</h2>
+            <p>Ask about your orders and sales</p>
+        </div>
+        <button type="button" id="ai-chat-clear" class="ai-chat-clear">Clear</button>
+        <button type="button" class="ai-chat-close" popovertarget="ai-chat" popovertargetaction="hide" aria-label="Close chat">&times;</button>
+    </div>
+
+    <!-- Conversation: saved messages come from the session; new ones are added by admin_ai_chat.js -->
+    <div id="ai-chat-messages" class="ai-chat-messages" aria-live="polite">
+        <p class="chat-bubble chat-bubble-ai">Hi, I'm Elcy AI. Ask me about this week's orders, sales, busy times or best sellers.</p>
+
+        <!-- Suggested questions, only shown before the first question -->
+        <div id="ai-chat-suggestions" class="chat-suggestions" {% if session.get('ai_chat') %}hidden{% endif %}>
+            <button type="button" class="chat-chip">Best sellers this week?</button>
+            <button type="button" class="chat-chip">Are we on track for +5%?</button>
+            <button type="button" class="chat-chip">Slowest hours?</button>
+        </div>
+
+        {% for message in session.get('ai_chat', []) %}
+        <p class="chat-bubble chat-log {% if message.role == 'user' %}chat-bubble-user{% else %}chat-bubble-ai{% endif %}">{{ message.text }}</p>
+        {% endfor %}
+    </div>
+
+    <!-- Question box and send button -->
+    <form id="ai-chat-form" class="ai-chat-form">
+        <div class="ai-chat-ask">
+            <input type="text" id="ai-chat-input" name="question" class="ai-chat-input" placeholder="Ask a question..." aria-label="Ask a question" required maxlength="300">
+            <button type="submit" id="ai-chat-send" class="brand-btn-primary">Send</button>
+        </div>
+    </form>
+
+</div>
+
+<!-- Chat behavior: sends questions to Flask and shows the answers without reloading the page -->
+<script src="{{ url_for('static', filename='js/admin_ai_chat.js') }}"></script>

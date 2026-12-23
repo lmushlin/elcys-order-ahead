@@ -1,0 +1,49 @@
+{# One menu section: a heading and its drink cards. The page sets section_name, section_id and section_items before including this #}
+{# section_id is the anchor the category tabs link to #}
+<h2 class="menu-category-heading" id="{{ section_id }}">{{ section_name }}</h2>
+
+<!-- Drink cards grid: 1 per row on phones, 2 on iPads, 3 on computers -->
+<ul class="row g-3 list-unstyled">
+    {% for item in section_items %}
+
+    {# A drink is paused if its paused_until time has not passed yet #}
+    {% set is_paused = item.paused_until and item.paused_until > now %}
+    {% set can_order = item.is_available and not is_paused and not store_paused %}
+
+
+    <!-- One drink card: the whole card opens the customize page when the drink can be ordered -->
+    <li class="col-12 col-md-6 col-lg-4">
+    {% if can_order %}
+    <a href="{{ url_for('customize', item_id=item.menu_item_id) }}" class="menu-card menu-card-link h-100">
+    {% else %}
+    <div class="menu-card h-100 {% if not item.is_available or is_paused %}menu-card-unavailable{% endif %}">
+    {% endif %}
+
+        <!-- Drink photo, name, and price or status -->
+        <div class="d-flex align-items-center gap-3">
+            <img src="{{ item_photo_url(item) }}" alt="{{ item.name }}" class="menu-item-photo">
+            <div>
+                <h3 class="menu-item-name">{{ item.name }}</h3>
+
+                {# Show customers when a drink is temporarily unavailable #}
+                {% if is_paused %}
+                <span class="status-badge badge-paused">Unavailable</span>
+                {% else %}
+                <p class="menu-item-details">${{ '%.2f'|format(item.base_price) }}</p>
+                {% endif %}
+                {% if item.description %}
+                <p class="menu-item-description">{{ item.description }}</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Arrow shows the card can be tapped (only on drinks that can be ordered) -->
+        {% if can_order %}
+        <span class="menu-card-arrow" aria-hidden="true">›</span>
+        </a>
+        {% else %}
+        </div>
+        {% endif %}
+    </li>
+    {% endfor %}
+</ul>

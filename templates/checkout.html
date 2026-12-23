@@ -1,0 +1,364 @@
+{% extends "base.html" %}
+
+{% block title %}Checkout & Payment{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/checkout.css') }}">
+<!-- Open the connection to Google Pay early so its button loads sooner -->
+<link rel="preconnect" href="https://pay.google.com">
+{% endblock %}
+
+{% block content %}
+
+{% include 'partials/order_nav.html' %}
+<div class="container py-4">
+
+<!-- Page title with the pickup estimate under it -->
+<div class="d-flex flex-column gap-3">
+    <h1 class="mb-0">Checkout & Payment</h1>
+
+<!-- Pickup Estimate -->
+    <div class="card checkout-pickup-estimate">
+        <div class="card-body">
+
+            <h2 class="h4 fw-bold mb-1">
+                Ready in about {{ minutes_left }} min if you order now
+            </h2>
+
+            <p class="text-muted mb-0">
+                Estimated pickup time based on orders ahead and how long your drinks take to make.
+            </p>
+
+        </div>
+    </div>
+</div>
+
+<!-- Display checkout validation errors returned by Flask -->
+{% if error %}
+    <div class="alert alert-danger mt-3" role="alert">
+        {{error}}
+    </div>
+{% endif %}
+
+    <div class="center-card w-100 text-start mt-4">
+
+    <h2 class="h3">Order Summary</h2>
+<div class="mt-4">
+
+    {% if not cart %}
+        <div class="alert alert-warning mt-3" role="alert">
+            Your cart is empty. Add an item before checking out.
+        </div>
+    {% endif %}
+
+<!-- Order summary: show each cart item and its modifiers on the left, line total and edit/remove buttons on the right -->
+    {% for item in cart %}
+    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-start gap-2 mb-3">
+        <div>
+            <p class="mb-1">
+                {{ item.quantity }}× {{ item.name }}
+
+                {% if line_modifiers[loop.index0] %}
+                    (
+                    {% for modifier in line_modifiers[loop.index0] %}
+                        {{ modifier.name }}{% if not loop.last %}, {% endif %}
+                    {% endfor %}
+                    )
+                {% endif %}
+            </p>
+
+            {# Show the customer's special instructions for this drink, only when they entered some #}
+            {% if item.notes %}
+                <p class="text-muted small mb-1 text-break">
+                    Note: {{ item.notes }}
+                </p>
+            {% endif %}
+        </div>
+
+        {# Line total, then edit and remove buttons for this drink #}
+        <div class="d-flex flex-wrap flex-sm-nowrap flex-shrink-0 align-items-center justify-content-sm-end gap-1">
+            <p class="mb-0 me-2 fw-bold">
+                ${{ "%.2f"|format(line_totals[loop.index0]) }}
+            </p>
+
+            <a href="{{ url_for('edit_order_item', index=loop.index0) }}"
+               class="btn staff-action-btn staff-action-edit">
+                <i class="bi bi-pencil" aria-hidden="true"></i> Edit<span class="visually-hidden"> {{ item.name }}</span>
+            </a>
+
+            {# Ask before removing the drink #}
+            <button type="button" class="btn staff-action-btn staff-action-delete" popovertarget="remove-{{ loop.index0 }}">
+                <i class="bi bi-trash" aria-hidden="true"></i> Remove<span class="visually-hidden"> {{ item.name }}</span>
+            </button>
+            <div id="remove-{{ loop.index0 }}" class="staff-modal" popover>
+                <h2 class="staff-title mb-4">Remove {{ item.name }} from your order?</h2>
+                <form method="post" action="{{ url_for('remove_order_item', index=loop.index0) }}" class="d-flex justify-content-end gap-2">
+                    <button type="button" class="btn admin-btn-secondary" popovertarget="remove-{{ loop.index0 }}" popovertargetaction="hide">Keep it</button>
+                    <button type="submit" class="btn btn-danger">Yes, remove</button>
+                </form>
+            </div>
+        </div>
+
+    </div>
+    {% endfor %}
+
+<!-- Totals: show subtotal, tax, and final order total -->
+    <hr>
+
+    <div class="d-flex justify-content-between mb-2">
+        <span>Subtotal</span>
+        <span>${{ "%.2f"|format(subtotal) }}</span>
+   </div>
+
+<div class="d-flex justify-content-between mb-2">
+    <span>Tax</span>
+    <span>${{ "%.2f"|format(tax) }}</span>
+</div>
+
+<div class="d-flex justify-content-between fw-bold fs-4">
+    <span>Total</span>
+    <span>${{ "%.2f"|format(total) }}</span>
+</div>
+</div>
+
+</div>
+   <form id="checkout-form" action="/process-order" method="post">
+
+<!-- Customer Information -->
+<div class="card mt-4 checkout-section-card">
+    <div class="card-body">
+
+        <h2 class="h3 mb-3">Customer Information</h2>
+
+            <div class="mb-3">
+                <label for="name" class="form-label">Name</label>
+                <input type="text"
+                       class="form-control"
+                       id="name"
+                       name="name"
+                       placeholder="Name"
+                       minlength="2"
+                       maxlength="80"
+                       title="Name must be 2–80 characters"
+                       required>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Payment -->
+<div class="card mt-4 checkout-section-card">
+    <div class="card-body">
+
+        <h2 class="h3 mb-3">Payment</h2>
+
+<!-- Google Pay button: hidden until Square confirms it's available, then fills the payment section -->
+<div id="google-pay-column" class="d-none">
+    <!-- Square displays the Google Pay button here -->
+    <div id="google-pay-button" class="checkout-google-pay-button checkout-wallet-loading"></div>
+</div>
+        <p id="wallet-divider" class="checkout-divider text-muted small my-3 d-none">
+    or pay with card
+</p>
+
+<!-- Square Web Payments SDK will display the secure card form here -->
+<div id="card-container"></div>
+
+<!-- Square-generated payment token sent to Flask -->
+<input type="hidden" id="source_id" name="source_id">
+
+<!-- Show a message if payment information is invalid (keeps one line of space) -->
+<div id="payment-error" class="checkout-payment-error text-danger small mb-2" role="alert"></div>
+
+        <p class="text-muted mb-3">
+    Secured by Square. Card details never touch Elcy's servers.
+        </p>
+<!-- Place Order Button: submit the checkout form and disable it when the cart is empty -->
+        <button type="submit"
+             class="brand-btn-primary w-100"
+             {% if not cart %}disabled{% endif %}>
+            Place Order · ${{ "%.2f"|format(total) }}
+        </button>
+
+        <p class="text-muted text-center mt-3">
+    Guest checkout. No account needed.
+        </p>
+
+    </div>
+</div>
+
+
+</form>
+
+</div>
+
+
+<!-- Load Square's Sandbox Web Payments SDK -->
+<script src="https://sandbox.web.squarecdn.com/v1/square.js"></script>
+
+<script>
+    // Square Sandbox application and location IDs from Flask
+    const applicationId = {{ square_application_id | tojson }};
+    const locationId = {{ square_location_id | tojson }};
+
+    // Order total as a dollar string (for example "4.24") for Google Pay
+    const orderTotal = {{ "%.2f"|format(total) | tojson }};
+    const cartHasItems = {{ (cart | length > 0) | tojson }};
+
+    const checkoutForm = document.getElementById('checkout-form');
+    const errorMessage = document.getElementById('payment-error');
+    const submitButton = checkoutForm.querySelector('button[type="submit"]');
+
+    // One Square payments object shared by the card and Google Pay
+    let payments;
+
+    // Store the Square card object for payment processing
+    let squareCard;
+
+    // True while a payment is being sent, so extra clicks are ignored
+    let isSubmitting = false;
+
+    // Initialize Square and display its secure card fields
+    async function initializeSquareCard() {
+        try {
+            squareCard = await payments.card();
+
+            await squareCard.attach('#card-container');
+
+        } catch (error) {
+            console.error('Square initialization failed:', error);
+            errorMessage.textContent =
+                'Payment form could not load. Please refresh the page.';
+        }
+    }
+
+    // Describe the order for the Google Pay payment sheet
+    function buildPaymentRequest() {
+        return payments.paymentRequest({
+            countryCode: 'US',
+            currencyCode: 'USD',
+            total: { amount: orderTotal, label: 'Total' }
+        });
+    }
+
+    // Shared by every payment method: check the form, get a Square token,
+    // then send the token to Flask through the hidden source_id field
+    async function tokenizeAndSubmit(paymentMethod) {
+        // Ignore repeated clicks while a payment is already in progress
+        if (isSubmitting) {
+            return;
+        }
+
+        errorMessage.textContent = '';
+
+
+        // Wallet buttons do not submit the form, so check the name first
+        if (!checkoutForm.reportValidity()) {
+            return;
+        }
+
+        isSubmitting = true;
+        submitButton.disabled = true;
+
+        try {
+            // Get a one-time payment token from Square for the card or Google Pay
+            const result = await paymentMethod.tokenize();
+
+            if (result.status === 'OK') {
+                // Save Square's token in the hidden input
+                document.getElementById('source_id').value = result.token;
+
+                // Send the form and token to Flask
+                checkoutForm.submit();
+                return;
+            }
+
+            errorMessage.textContent =
+                'Payment was not completed. Please check your payment information and try again.';
+
+        } catch (error) {
+            console.error('Square tokenization failed:', error);
+            errorMessage.textContent =
+                'Payment could not be processed. Please try again.';
+        }
+
+        // Allow another attempt if tokenization failed or was cancelled
+        isSubmitting = false;
+        submitButton.disabled = false;
+    }
+
+    // Show Google Pay only if Square can load it
+    async function initializeGooglePay() {
+        const googlePayColumn = document.getElementById('google-pay-column');
+        const googlePayButton = document.getElementById('google-pay-button');
+
+        try {
+            const googlePay = await payments.googlePay(buildPaymentRequest());
+
+            // The column is already visible (with a placeholder), so the button can fill its full width
+            await googlePay.attach('#google-pay-button', { buttonSizeMode: 'fill' });
+            googlePayButton.classList.remove('checkout-wallet-loading');
+
+            googlePayButton.addEventListener('click', function() {
+                tokenizeAndSubmit(googlePay);
+            });
+
+        } catch (error) {
+            // Hide Google Pay and the "or pay with card" divider so the card form works on its own
+            console.warn('Google Pay is unavailable:', error);
+            googlePayColumn.classList.add('d-none');
+            document.getElementById('wallet-divider').classList.add('d-none');
+        }
+    }
+
+    // Load the card form and Google Pay at the same time (Google Pay only when the cart has items)
+    async function initializePayments() {
+        try {
+            if (!window.Square) {
+                throw new Error('Square could not load.');
+            }
+
+            payments = Square.payments(applicationId, locationId);
+
+        } catch (error) {
+            console.error('Square initialization failed:', error);
+            errorMessage.textContent =
+                'Payment form could not load. Please refresh the page.';
+            return;
+        }
+
+        if (cartHasItems) {
+            // Reserve Google Pay's spot right away so the page does not jump when it appears
+            document.getElementById('google-pay-column').classList.remove('d-none');
+            document.getElementById('wallet-divider').classList.remove('d-none');
+        }
+
+        const googlePayLoaded = cartHasItems ? initializeGooglePay() : Promise.resolve();
+
+        await Promise.allSettled([initializeSquareCard(), googlePayLoaded]);
+    }
+
+    // Start Square after the checkout page has loaded
+    initializePayments();
+
+
+    // Card payments: the Place Order button uses the same shared token process
+    checkoutForm.addEventListener('submit', function(event) {
+        event.preventDefault();
+
+        // Stop checkout if the Square card form has not loaded
+        if (!squareCard) {
+            errorMessage.textContent = 'Payment form is not ready. Please refresh the page.';
+            return;
+        }
+
+        tokenizeAndSubmit(squareCard);
+    });
+
+</script>
+
+{% endblock %}
+
+
+{# No footer on this page #}
+{% block footer %}{% endblock %}

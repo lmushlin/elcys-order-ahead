@@ -1,0 +1,60 @@
+{# Add staff popup when no user is given, edit popup when a user is given #}
+{% set form_id = 'edit-' ~ user.user_account_id if user else 'add-staff' %}
+
+<div id="{{ form_id }}" class="staff-modal" popover>
+    <h2 class="staff-title mb-4">{{ 'Edit Staff' if user else 'Add Staff' }}</h2>
+
+    <!-- Staff account form -->
+    <form method="post" action="{{ url_for('admin_manage_staff_edit', user_id=user.user_account_id) if user else url_for('admin_manage_staff_new') }}">
+        <div class="mb-3">
+            <label for="{{ form_id }}-name" class="form-label">Name</label>
+            <input type="text" id="{{ form_id }}-name" name="name" class="form-control staff-input"
+                   value="{{ user.name if user else '' }}" required>
+        </div>
+        <div class="mb-3">
+            <label for="{{ form_id }}-email" class="form-label">Email</label>
+            <input type="email" id="{{ form_id }}-email" name="email" class="form-control staff-input"
+                   value="{{ user.email if user else '' }}" required>
+        </div>
+        <div class="mb-3">
+            <label for="{{ form_id }}-role" class="form-label">Role</label>
+            <select id="{{ form_id }}-role" name="role" class="form-select staff-input" {% if not user %}required{% endif %}
+                    {% if is_self %}disabled aria-describedby="{{ form_id }}-role-help"{% endif %}>
+            {% if not user %}
+                <option value="">Choose a role</option>
+            {% endif %}
+                <option value="EMPLOYEE">Employee</option>
+                <option value="ADMIN" {% if user and user.role == 'ADMIN' %}selected{% endif %}>Admin</option>
+            </select>
+            {# Admins can't change their own role; a disabled select isn't submitted, so send the current role #}
+            {% if is_self %}
+            <input type="hidden" name="role" value="{{ user.role }}">
+            <div id="{{ form_id }}-role-help" class="form-text">You can't change your own role.</div>
+            {% endif %}
+        </div>
+        <div class="mb-3">
+            <label for="{{ form_id }}-password" class="form-label">{{ 'New password' if user else 'Password' }}</label>
+            {% if user %}
+            <input type="password" id="{{ form_id }}-password" name="password" class="form-control staff-input"
+                   placeholder="Leave blank to keep current password" minlength="8">
+            {% else %}
+            <input type="password" id="{{ form_id }}-password" name="password" class="form-control staff-input" minlength="8" required>
+            {% endif %}
+        </div>
+        <div class="mb-4">
+            <label for="{{ form_id }}-confirm-password" class="form-label">{{ 'Confirm new password' if user else 'Confirm password' }}</label>
+            {% if user %}
+            <input type="password" id="{{ form_id }}-confirm-password" name="confirm_password" class="form-control staff-input"
+                   placeholder="Leave blank to keep current password" minlength="8">
+            {% else %}
+            <input type="password" id="{{ form_id }}-confirm-password" name="confirm_password" class="form-control staff-input" minlength="8" required>
+            {% endif %}
+        </div>
+
+        <!-- Cancel closes the popup, save submits the form -->
+        <div class="d-flex justify-content-end gap-2">
+            <button type="button" class="btn admin-btn-secondary" popovertarget="{{ form_id }}" popovertargetaction="hide">Cancel</button>
+            <button type="submit" class="btn admin-btn-primary">{{ 'Save changes' if user else 'Add staff' }}</button>
+        </div>
+    </form>
+</div>

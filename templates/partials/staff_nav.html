@@ -1,0 +1,34 @@
+{# Context supplies staff_user; endpoint marks the active link, and role checks show admin-only tools. #}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/staff_nav.css') }}">
+<nav class="staff-nav staff-nav-role" aria-label="Staff navigation">
+    <!-- Logo links back to the homepage -->
+    <a href="{{ url_for('homepage') }}" class="brand-logo-link">
+        <img src="{{ url_for('static', filename='images/elcys-logo-transparent.png') }}" alt="Elcy's Cafe home" class="brand-logo">
+    </a>
+    {# Links for any signed-in staff member #}
+    {% if staff_user %}
+    <div class="staff-nav-links">
+        <a href="{{ url_for('kitchen_queue') }}" class="staff-nav-link {% if request.endpoint == 'kitchen_queue' %}active{% endif %}">Kitchen Queue</a>
+        <a href="{{ url_for('kitchen_pause_controls') }}" class="staff-nav-link {% if request.endpoint == 'kitchen_pause_controls' %}active{% endif %}">Pause Controls</a>
+        {# Admin-only links #}
+        {% if staff_user.role == 'ADMIN' %}
+        <a href="{{ url_for('admin_menu') }}" class="staff-nav-link {% if request.endpoint == 'admin_menu' %}active{% endif %}">Menu Management</a>
+        <a href="{{ url_for('admin_analytics') }}" class="staff-nav-link {% if request.endpoint == 'admin_analytics' %}active{% endif %}">Analytics</a>
+        <a href="{{ url_for('admin_manage_staff') }}" class="staff-nav-link {% if request.endpoint == 'admin_manage_staff' %}active{% endif %}">Manage Staff</a>
+        {% endif %}
+    </div>
+    <!-- Signed-in role, name and log out button -->
+    <div class="staff-nav-account">
+        <span class="staff-nav-link">{{ 'Administrator' if staff_user.role == 'ADMIN' else 'Employee' }}: {{ staff_user.name }}</span>
+        {# Divider between the signed-in name and the Log out button #}
+        <span class="staff-nav-link" aria-hidden="true">|</span>
+        {# Ella's logout route accepts POST so navigating cannot accidentally end a session. #}
+        <form action="{{ url_for('logout') }}" method="post" class="d-flex align-items-center h-100">
+            <button type="submit" class="staff-nav-link">Log out</button>
+        </form>
+    </div>
+    {% else %}
+    {# Login link when nobody is signed in #}
+    <div class="staff-nav-account"><a href="{{ url_for('login') }}" class="staff-nav-link">Login</a></div>
+    {% endif %}
+</nav>

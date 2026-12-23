@@ -1,0 +1,215 @@
+/* ========================================
+   ADMIN AI CHAT
+   ======================================== */
+
+/* === Launcher === */
+
+.ai-launcher {
+    position: fixed;
+    right: 32px;
+    bottom: 32px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background-color: #382915;
+    color: #FFFFFF;
+    border: none;
+    border-radius: 999px;
+    font-weight: bold;
+    padding: 10px 22px 10px 10px;
+    box-shadow: 0 4px 14px rgba(56, 41, 21, 0.3);
+}
+
+.ai-icon {
+    background-color: #F5AC1F;
+    color: #382915;
+    font-size: 13px;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* === Panel === */
+
+/* Panel opens in the launcher's corner and covers it, so only one shows at a time */
+.ai-chat {
+    inset: auto;
+    right: 32px;
+    bottom: 32px;
+    margin: 0;
+    padding: 0;
+    width: 400px;
+    /* Fixed height so the panel never grows; messages scroll inside it */
+    height: min(560px, 80vh);
+    background-color: #FFFFFF;
+    color: #382915;
+    border: 1px solid #F0D898;
+    border-radius: 16px;
+    box-shadow: 0 8px 24px rgba(56, 41, 21, 0.25);
+    font-family: 'Inter', sans-serif;
+    overflow: hidden;
+}
+
+/* Stack header, messages and input while the panel is open */
+.ai-chat:popover-open {
+    display: flex;
+    flex-direction: column;
+}
+
+/* === Header === */
+
+.ai-chat-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 20px;
+    background-color: #382915;
+}
+
+.ai-chat-title {
+    flex: 1;
+}
+
+.ai-chat-title h2 {
+    margin: 0;
+    color: #FFFFFF;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.ai-chat-title p {
+    margin: 0;
+    color: #F5AC1F;
+    font-size: 14px;
+}
+
+.ai-chat-close {
+    background: none;
+    border: none;
+    color: #FFFFFF;
+    font-size: 28px;
+    line-height: 1;
+}
+
+/* === Messages === */
+
+.ai-chat-messages {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 20px;
+    overflow-y: auto;
+    /* Fill the space between the header and the input, and scroll when full */
+    flex: 1;
+    min-height: 0;
+}
+
+.chat-bubble {
+    margin: 0;
+    padding: 14px 18px;
+    border-radius: 16px;
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+.chat-bubble-user {
+    align-self: flex-end;
+    max-width: 80%;
+    background-color: #382915;
+    color: #FFFFFF;
+}
+
+.chat-bubble-ai {
+    align-self: flex-start;
+    max-width: 85%;
+    background-color: #FCEFD0;
+    border: 1px solid #F0D898;
+}
+
+.chat-bubble-ai p {
+    margin: 0;
+}
+
+.chat-bubble-ai .chat-note {
+    margin-top: 12px;
+    color: #75664F;
+    font-size: 12px;
+}
+
+/* === Suggestions === */
+
+.chat-suggestions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+/* Keep the suggestions hidden once a conversation has started */
+.chat-suggestions[hidden] {
+    display: none;
+}
+
+.chat-chip {
+    padding: 8px 14px;
+    background-color: #FFFFFF;
+    color: #382915;
+    border: 1px solid #CFC3B0;
+    border-radius: 999px;
+    font-size: 14px;
+}
+
+/* === Input row === */
+
+/* Chips on top, question box and Send button below */
+.ai-chat-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px 20px;
+    border-top: 1px solid #E6DDCF;
+}
+
+.ai-chat-ask {
+    display: flex;
+    gap: 10px;
+}
+
+.ai-chat-input {
+    flex: 1;
+    padding: 12px;
+    border: 1px solid #CFC3B0;
+    border-radius: 10px;
+    font-size: 16px;
+    font-family: 'Inter', sans-serif;
+}
+
+/* === Elcy AI states === */
+
+/* Keep line breaks in Gemini's answers */
+.chat-bubble {
+    white-space: pre-line;
+}
+
+/* Clear conversation button in the header */
+.ai-chat-clear {
+    background: none;
+    border: 1px solid #F5AC1F;
+    border-radius: 999px;
+    color: #F5AC1F;
+    font-size: 13px;
+    padding: 4px 12px;
+}
+
+/* Waiting for Gemini's answer */
+.chat-thinking {
+    color: #75664F;
+    font-style: italic;
+}
+
+/* Send button while an answer is loading */
+.ai-chat-form button:disabled {
+    opacity: 0.6;
+}

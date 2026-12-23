@@ -1,0 +1,293 @@
+{% extends "base.html" %}
+
+{% block title %}Customize Your Order | Elcy's Cafe{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/customize_item_id.css') }}">
+{% endblock %}
+
+{% block content %}
+
+{# One template for both adding a drink (action 'create') and editing one from checkout (action 'update').
+   For update, the route also passes cart_line (the drink in the cart), the chosen modifier ids (selected_ids), and form_action. #}
+{% set selected_ids = selected_ids if selected_ids else [] %}
+
+{# Show paused choices with a disabled control and a visible status label. #}
+{% macro unavailable_label(paused, badge=false) %}
+    {%- if paused -%}
+        {%- if badge %}<span class="status-badge badge-paused">Unavailable</span>
+        {%- else %} (Unavailable)
+        {%- endif -%}
+    {%- endif -%}
+{% endmacro %}
+
+<!-- Header: drink photo, name and base price (from the MenuItem table) -->
+<header class="custom-header">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-12 col-md-10 col-lg-8 d-flex justify-content-between align-items-center">
+                <div class="d-flex align-items-center gap-2">
+                    <a href="{{ url_for('checkout') if action == 'update' else url_for('order_ahead') }}" class="back-link" aria-label="Back">‹</a>
+                    <img src="{{ item_photo_url(menu_item) }}" alt="{{ menu_item.name }}" class="custom-header-photo">
+                    <h1 class="custom-title">{{ menu_item.name }}</h1>
+                </div>
+                <span class="custom-header-price">${{ '%.2f'|format(menu_item.base_price) }}</span>
+            </div>
+        </div>
+    </div>
+</header>
+
+<!-- Main content: Bootstrap container and grid, so the form is full width on phones and a centered column on iPads and computers -->
+<main class="container customize-content">
+    <div class="row justify-content-center">
+        <div class="col-12 col-md-10 col-lg-8">
+
+            <!-- Customize form: sends to the customize route (Add to Order) or the edit route (Save Changes) -->
+            <form action="{{ form_action if form_action else url_for('customize', item_id=menu_item.menu_item_id) }}" method="post">
+
+                <!-- Required bagel type (only for bagel menu items) -->
+                {% if bagel_options %}
+                <div class="custom-section">
+                    <label for="bagel_type" class="custom-label">Bagel type <span class="custom-hint">(required)</span></label>
+                    <select id="bagel_type" name="bagel_type" class="form-select custom-input" required>
+                        <option value="" disabled {% if not bagel_options|selectattr('modifier_id', 'in', selected_ids)|list %}selected{% endif %}>Choose a bagel type</option>
+                        {% for option in bagel_options %}
+                        {% set paused = option.paused_until and option.paused_until > modifier_now %}
+                        <option value="{{ option.modifier_id }}" {% if paused %}disabled{% elif option.modifier_id in selected_ids %}selected{% endif %}>
+                            {{ option.name }}{{ unavailable_label(paused) }}{% if option.price_adjustment > 0 %} (+${{ '%.2f'|format(option.price_adjustment) }}){% endif %}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                {% endif %}
+
+                <!-- Required toast preference (only for bagel menu items) -->
+                {% if toast_options %}
+                <div class="custom-section">
+                    <label for="toast_preference" class="custom-label">Toast preference <span class="custom-hint">(required)</span></label>
+                    <select id="toast_preference" name="toast_preference" class="form-select custom-input" required>
+                        <option value="" disabled {% if not toast_options|selectattr('modifier_id', 'in', selected_ids)|list %}selected{% endif %}>Choose toasted or not toasted</option>
+                        {% for option in toast_options %}
+                        {% set paused = option.paused_until and option.paused_until > modifier_now %}
+                        <option value="{{ option.modifier_id }}" {% if paused %}disabled{% elif option.modifier_id in selected_ids %}selected{% endif %}>{{ option.name }}{{ unavailable_label(paused) }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                {% endif %}
+
+                <!-- Optional spreads; checkboxes let customers select more than one -->
+                {% if spread_options %}
+                <fieldset class="custom-section">
+                    <legend class="custom-label">Spreads <span class="custom-hint">(optional, choose any)</span></legend>
+                    <div class="option-row">
+                        {% for option in spread_options %}
+                        {% set paused = option.paused_until and option.paused_until > modifier_now %}
+                        <input type="checkbox" class="btn-check" name="spreads" id="spread-{{ option.modifier_id }}" value="{{ option.modifier_id }}"
+                               {% if paused %}disabled{% elif option.modifier_id in selected_ids %}checked{% endif %}>
+                        <label class="btn option-btn" for="spread-{{ option.modifier_id }}">{{ option.name }}{{ unavailable_label(paused, badge=true) }}</label>
+                        {% endfor %}
+                    </div>
+                </fieldset>
+                {% endif %}
+
+                <!-- Size (required when this drink comes in sizes) -->
+                {% if size_options %}
+                <fieldset class="custom-section">
+                    <legend class="custom-label">Size <span class="custom-hint">(required)</span></legend>
+                    <p class="custom-hint">
+                        {% for option in size_options %}
+                        {{ option.name }} ${{ '%.2f'|format(menu_item.base_price + option.price_adjustment) }}{% if not loop.last %} · {% endif %}
+                        {% endfor %}
+                    </p>
+                    <div class="option-row">
+                        {% for option in size_options %}
+                        {% set paused = option.paused_until and option.paused_until > modifier_now %}
+                        <input type="radio" class="btn-check" name="size" id="size-{{ option.modifier_id }}" value="{{ option.modifier_id }}"
+                               {% if loop.first %}required{% endif %} {% if paused %}disabled{% elif option.modifier_id in selected_ids %}checked{% endif %}>
+                        <label class="btn option-btn" for="size-{{ option.modifier_id }}">
+                            {{ option.name }}{{ unavailable_label(paused, badge=true) }}
+                        </label>
+                        {% endfor %}
+                    </div>
+                </fieldset>
+                {% endif %}
+
+                <!-- Milk (only for drinks that offer milk choices) -->
+                {% if milk_options %}
+                <div class="custom-section">
+                    <label for="milk" class="custom-label">Milk</label>
+                    <select id="milk" name="milk" class="form-select custom-input">
+                        {% for option in milk_options %}
+                        {% set paused = option.paused_until and option.paused_until > modifier_now %}
+                        <option value="{{ option.modifier_id }}" {% if paused %}disabled{% elif option.modifier_id in selected_ids %}selected{% endif %}>
+                            {{ option.name }}{{ unavailable_label(paused) }}{% if option.price_adjustment > 0 %} (+${{ '%.2f'|format(option.price_adjustment) }}){% endif %}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                {% endif %}
+
+                <!-- Extra shots (only for drinks that offer them); "None" is the default -->
+                {% if shot_options %}
+                <fieldset class="custom-section">
+                    <legend class="custom-label">Extra shots <span class="custom-hint">(optional)</span></legend>
+                    <p class="custom-hint">+$2.00 per extra shot</p>
+                    <div class="option-row">
+                        <input type="radio" class="btn-check" name="shots" id="shots-none" value=""
+                               {% if not shot_options|selectattr('modifier_id', 'in', selected_ids)|list %}checked{% endif %}>
+                        <label class="btn option-btn" for="shots-none">None</label>
+
+                        {% for option in shot_options %}
+                        {% set paused = option.paused_until and option.paused_until > modifier_now %}
+                        <input type="radio" class="btn-check" name="shots" id="shots-{{ option.modifier_id }}" value="{{ option.modifier_id }}"
+                               {% if paused %}disabled{% elif option.modifier_id in selected_ids %}checked{% endif %}>
+                        <label class="btn option-btn" for="shots-{{ option.modifier_id }}">
+                            {{ option.name }}{{ unavailable_label(paused, badge=true) }}
+                        </label>
+                        {% endfor %}
+                    </div>
+                </fieldset>
+                {% endif %}
+
+                <!-- Flavor syrup (coffees only): pick a flavor, then how many pumps -->
+                {% if flavor_options %}
+                <div class="custom-section">
+                    <label for="flavor" class="custom-label">Flavor <span class="custom-hint">(optional, +$0.25 per pump)</span></label>
+                    <div class="row g-2">
+                        <div class="col-8">
+                            <select id="flavor" name="flavor" class="form-select custom-input">
+                                <option value="">None</option>
+                                {% for option in flavor_options %}
+                                {% set paused = option.paused_until and option.paused_until > modifier_now %}
+                                <option value="{{ option.modifier_id }}" {% if paused %}disabled{% elif option.modifier_id in selected_ids %}selected{% endif %}>{{ option.name }}{{ unavailable_label(paused) }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-4">
+                            <select name="pumps" class="form-select custom-input" aria-label="Number of flavor pumps">
+                                {% for option in pump_options %}
+                                {% set paused = option.paused_until and option.paused_until > modifier_now %}
+                                <option value="{{ option.modifier_id }}" {% if paused %}disabled{% elif option.modifier_id in selected_ids %}selected{% endif %}>{{ option.name }}{{ unavailable_label(paused) }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Sweetener (coffees and teas): pick a sweetener, then how many packets -->
+                {% if sweetener_options %}
+                <div class="custom-section">
+                    <label for="sweetener" class="custom-label">Sweetener <span class="custom-hint">(optional, free)</span></label>
+                    <div class="row g-2">
+                        <div class="col-8">
+                            <select id="sweetener" name="sweetener" class="form-select custom-input">
+                                <option value="">None</option>
+                                {% for option in sweetener_options %}
+                                {% set paused = option.paused_until and option.paused_until > modifier_now %}
+                                <option value="{{ option.modifier_id }}" {% if paused %}disabled{% elif option.modifier_id in selected_ids %}selected{% endif %}>{{ option.name }}{{ unavailable_label(paused) }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-4">
+                            <select name="packets" class="form-select custom-input" aria-label="Number of sweetener packets">
+                                {% for option in packet_options %}
+                                {% set paused = option.paused_until and option.paused_until > modifier_now %}
+                                <option value="{{ option.modifier_id }}" {% if paused %}disabled{% elif option.modifier_id in selected_ids %}selected{% endif %}>{{ option.name }}{{ unavailable_label(paused) }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Optional protein powder: each smoothie offers one flavor for an added $2 -->
+                {% if protein_options %}
+                <fieldset class="custom-section">
+                    <legend class="custom-label">Add protein powder <span class="custom-hint">(optional, +$2.00)</span></legend>
+                    <div class="option-row">
+                        <input type="radio" class="btn-check" name="protein" id="protein-none" value=""
+                               {% if not protein_options|selectattr('modifier_id', 'in', selected_ids)|list %}checked{% endif %}>
+                        <label class="btn option-btn" for="protein-none">None</label>
+
+                        {% for option in protein_options %}
+                        {% set paused = option.paused_until and option.paused_until > modifier_now %}
+                        <input type="radio" class="btn-check" name="protein" id="protein-{{ option.modifier_id }}" value="{{ option.modifier_id }}"
+                               {% if paused %}disabled{% elif option.modifier_id in selected_ids %}checked{% endif %}>
+                        <label class="btn option-btn" for="protein-{{ option.modifier_id }}">
+                            {{ option.name.split(' ')[0] }}{{ unavailable_label(paused, badge=true) }}
+                        </label>
+                        {% endfor %}
+                    </div>
+                </fieldset>
+                {% endif %}
+
+                <!-- Hot or iced (only for the latte) -->
+                {% if temperature_options %}
+                <div class="custom-section">
+                    <label for="temperature" class="custom-label">Hot or Iced <span class="custom-hint">(required)</span></label>
+                    <select id="temperature" name="temperature" class="form-select custom-input" required>
+                        <option value="" disabled {% if not temperature_options|selectattr('modifier_id', 'in', selected_ids)|list %}selected{% endif %}>Choose Hot or Iced</option>
+                        {% for option in temperature_options %}
+                        {% set paused = option.paused_until and option.paused_until > modifier_now %}
+                        <option value="{{ option.modifier_id }}" {% if paused %}disabled{% elif option.modifier_id in selected_ids %}selected{% endif %}>{{ option.name }}{{ unavailable_label(paused) }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                {% endif %}
+
+                <!-- Optional whipped cream for smoothies and the latte -->
+                {% if whipped_cream_options %}
+                <div class="custom-section">
+                    <label for="whipped_cream" class="custom-label">Whipped Cream</label>
+                    <select id="whipped_cream" name="whipped_cream" class="form-select custom-input">
+                        <option value="" {% if not whipped_cream_options|selectattr('modifier_id', 'in', selected_ids)|list %}selected{% endif %}>None</option>
+                        {% for option in whipped_cream_options %}
+                        {% set paused = option.paused_until and option.paused_until > modifier_now %}
+                        <option value="{{ option.modifier_id }}" {% if paused %}disabled{% elif option.modifier_id in selected_ids %}selected{% endif %}>
+                            Whipped Cream +${{ '%.2f'|format(option.price_adjustment) }}{{ unavailable_label(paused) }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                {% endif %}
+
+                <!-- Special notes -->
+                <div class="custom-section">
+                    <label for="notes" class="custom-label">Special notes <span class="custom-hint">(optional, 100 characters max)</span></label>
+                    <textarea id="notes" name="notes" class="form-control custom-input" rows="3"
+                              maxlength="100" placeholder="e.g. Extra hot, please">{{ cart_line.notes if cart_line and cart_line.notes else '' }}</textarea>
+                </div>
+
+                <!-- Quantity -->
+                <div class="quantity-row">
+                    <label for="quantity" class="custom-label mb-0">Quantity</label>
+                    {% set selected_quantity = cart_line.quantity if cart_line else 1 %}
+                    <select id="quantity" name="quantity" class="form-select custom-input quantity-input">
+                        {% for quantity_option in range(1, 11) %}
+                        <option value="{{ quantity_option }}" {% if selected_quantity == quantity_option %}selected{% endif %}>{{ quantity_option }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Bottom bar: Add to Order (create) or Save Changes (update) -->
+                <div class="customer-bar fixed-bottom">
+                    <div class="container">
+                        <div class="row justify-content-center">
+                            <div class="col-12 col-md-10 col-lg-8">
+                                <button type="submit" class="btn customer-btn w-100">
+                                    {% if action == 'update' %}Save Changes{% else %}Add to Order{% endif %}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</main>
+
+{% endblock %}
+
+{# No footer on this page #}
+{% block footer %}{% endblock %}
